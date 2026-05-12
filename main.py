@@ -73,6 +73,7 @@ def interactive_mode():
     """交互式对话模式"""
     print("WebMind 交互模式（输入 exit 退出）")
     retriever = Retriever()
+    history = []  # 对话历史，每项为 (问题, 回答)
 
     while True:
         try:
@@ -114,8 +115,9 @@ def interactive_mode():
             print(f"找到 {len(docs)} 个相关片段")
             print("正在思考...")
             try:
-                answer = ask_llm(cmd, docs)
+                answer = ask_llm(cmd, docs, history)
                 print(f"\n回答:\n{answer}")
+                history.append((cmd, answer))
             except Exception as e:
                 print(f"错误: {e}")
 

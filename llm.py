@@ -9,8 +9,11 @@ DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
 MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
 
 
-def ask_llm(question: str, context: list[str]) -> str:
-    """根据文档片段回答问题"""
+def ask_llm(question: str, context: list[str], history: list[tuple[str, str]] | None = None) -> str:
+    """根据文档片段回答问题
+
+    history: 之前的对话记录，每项为 (问题, 回答)
+    """
     if not DEEPSEEK_API_KEY:
         raise ValueError("请在 .env 文件中配置 DEEPSEEK_API_KEY")
 
@@ -25,14 +28,26 @@ def ask_llm(question: str, context: list[str]) -> str:
                 "不要编造答案。用中文回答。"
             ),
         },
-        {
-            "role": "user",
-            "content": (
-                f"文档内容：\n{context_text}\n\n"
-                f"问题：{question}"
-            ),
-        },
     ]
+
+    # 先把文档内容作为一轮对话放进去
+    messages.append({
+        "role": "user",
+        "content": f"以下是需要参考的文档内容：\n\n{context_text}",
+    })
+    messages.append({
+        "role": "assistant",
+        "content": "好的，我已经阅读了文档内容，请提问。",
+    })
+
+    # 插入历史对话
+    if history:
+        for q, a in history[-5:]:  # 保留最近 5 轮
+            messages.append({"role": "user", "content": q})
+            messages.append({"role": "assistant", "content": a})
+
+    # 当前问题
+    messages.append({"role": "user", "content": question})
 
     resp = requests.post(
         f"{DEEPSEEK_BASE_URL}/v1/chat/completions",
