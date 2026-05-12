@@ -1,14 +1,24 @@
 import os
 import chromadb
-from dotenv import load_dotenv
-import requests
 
-load_dotenv()
+# 使用 Hugging Face 国内镜像（解决 huggingface.co 被屏蔽的问题）
+os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
 
-DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
-DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
-EMBEDDING_MODEL = "deepseek-embedding"
+from sentence_transformers import SentenceTransformer
+
 CHROMA_DIR = os.path.join(os.path.dirname(__file__), "chroma_db")
+EMBEDDER = None  # 延迟加载模型
+
+
+def _get_embedder():
+    """延迟加载 embedding 模型（只加载一次）"""
+    global EMBEDDER
+    if EMBEDDER is None:
+        print("正在下载 embedding 模型（BAAI/bge-small-zh-v1.5，约 30MB）...")
+        print("首次下载需要几分钟，之后不再下载。")
+        EMBEDDER = SentenceTransformer("BAAI/bge-small-zh-v1.5")
+        print("模型加载完成！")
+    return EMBEDDER
 
 
 class Retriever:
@@ -20,25 +30,10 @@ class Retriever:
         )
 
     def _embed(self, texts: list[str]) -> list[list[float]]:
-        """调用 DeepSeek Embedding API"""
-        if not DEEPSEEK_API_KEY:
-            raise ValueError("请在 .env 文件中配置 DEEPSEEK_API_KEY")
-
-        resp = requests.post(
-            f"{DEEPSEEK_BASE_URL}/v1/embeddings",
-            headers={
-                "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": EMBEDDING_MODEL,
-                "input": texts,
-            },
-            timeout=30,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        return [item["embedding"] for item in data["data"]]
+        """用本地模型将文本转为向量"""
+        model = _get_embedder()
+        embeddings = model.encode(texts, normalize_embeddings=True)
+        return embeddings.tolist()
 
     def add_documents(self, chunks: list[dict]):
         """将分块存入 ChromaDB"""
