@@ -19,10 +19,9 @@ def cmd_load(url: str):
     print(f"已切分为 {len(chunks)} 个片段")
 
     retriever = Retriever()
-    retriever.reset()  # 每次 load 清空旧数据
     try:
         retriever.add_documents(chunks)
-        print("已存入知识库，可以开始提问了！")
+        print(f"已存入知识库，可以开始提问了！")
     except Exception as e:
         print(f"存入知识库失败: {e}")
 
@@ -51,10 +50,16 @@ def cmd_ask(question: str):
 def cmd_status():
     """查看当前状态"""
     retriever = Retriever()
+    if retriever.is_empty:
+        print("知识库为空，请先用 load 命令加载网页")
+        return
     count = retriever.count()
     print(f"知识库状态:")
     print(f"  文档片段数: {count}")
-    print(f"  数据库路径: chroma_db/")
+    sources = retriever.get_sources()
+    print(f"  已加载的网页:")
+    for s in sources:
+        print(f"    - {s}")
 
 
 def cmd_reset():
@@ -95,7 +100,6 @@ def interactive_mode():
                 continue
             chunks = chunk(text, url)
             print(f"已切分为 {len(chunks)} 个片段")
-            retriever.reset()
             try:
                 retriever.add_documents(chunks)
                 print("已存入知识库，可以开始提问了！")

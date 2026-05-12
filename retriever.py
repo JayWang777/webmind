@@ -39,7 +39,9 @@ class Retriever:
         """将分块存入 ChromaDB"""
         texts = [c["text"] for c in chunks]
         metadatas = [c["metadata"] for c in chunks]
-        ids = [f"{m['source']}_{m['chunk_id']}" for m in metadatas]
+        # 用时间戳确保 ID 不重复
+        import time
+        ids = [f"{m['source']}_{m['chunk_id']}_{time.time_ns()}" for m in metadatas]
 
         embeddings = self._embed(texts)
         self.collection.add(
@@ -70,6 +72,15 @@ class Retriever:
 
     def count(self) -> int:
         return self.collection.count()
+
+    def get_sources(self) -> list[str]:
+        """返回已加载的所有网页地址"""
+        results = self.collection.get()
+        sources = set()
+        for m in results.get("metadatas", []):
+            if m and "source" in m:
+                sources.add(m["source"])
+        return sorted(sources)
 
     @property
     def is_empty(self) -> bool:
