@@ -74,6 +74,9 @@ class Retriever:
             metadata={"hnsw:space": "cosine"},
         )
 
+    def count(self) -> int:
+        return self.collection.count()
+
     @property
     def is_empty(self) -> bool:
         return self.collection.count() == 0
