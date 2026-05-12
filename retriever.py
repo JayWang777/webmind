@@ -7,8 +7,7 @@ load_dotenv()
 
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
-EMBEDDING_MODEL = "deepseek-embedding"  # DeepSeek 的 embedding 模型名
-CHAT_MODEL = "deepseek-chat"            # DeepSeek 的对话模型名（llm.py 也会用）
+EMBEDDING_MODEL = "deepseek-embedding"
 CHROMA_DIR = os.path.join(os.path.dirname(__file__), "chroma_db")
 
 
