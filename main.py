@@ -147,4 +147,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyError as e:
+        if "_type" in str(e):
+            print("错误: ChromaDB 与当前 Python 版本不兼容。")
+            print("解决方法: 删除 chroma_db 目录后重试：")
+            print("  rd /s chroma_db")
+        else:
+            print(f"程序内部错误: {e}")
+    except Exception as e:
+        print(f"程序出错: {e}")
