@@ -547,7 +547,7 @@ async function uploadFile() {
     input.value = '';
     refreshStatus();
   } catch (e) {
-    toast('error', '上传失败');
+    toast('error', '上传失败，请检查后端是否启动');
   }
 }
 

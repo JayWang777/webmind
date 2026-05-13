@@ -74,9 +74,14 @@ def _table_to_markdown(table: list[list[str | None]]) -> str:
 
 
 def _read_text(filepath: str) -> str:
-    """读取纯文本或 Markdown 文件"""
-    with open(filepath, "r", encoding="utf-8") as f:
-        text = f.read()
-    if not text.strip():
-        raise ValueError("文件中没有可读取的文本内容")
-    return text
+    """读取纯文本或 Markdown 文件（自动检测编码）"""
+    # 依次尝试常见中文编码
+    for enc in ["utf-8", "gbk", "gb2312", "gb18030", "latin-1"]:
+        try:
+            with open(filepath, "r", encoding=enc) as f:
+                text = f.read()
+            if text.strip():
+                return text
+        except (UnicodeDecodeError, UnicodeError):
+            continue
+    raise ValueError("文件中没有可读取的文本内容或编码不支持")
