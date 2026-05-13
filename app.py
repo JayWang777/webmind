@@ -8,12 +8,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from flask import Flask, request, jsonify, send_from_directory, Response, stream_with_context
+from werkzeug.utils import secure_filename
 from crawler import crawl
 from chunker import chunk
 from retriever import Retriever
 from llm import ask_llm, ask_llm_stream
+from reader import read_file
 
 app = Flask(__name__, static_folder="static", static_url_path="")
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 上传最大 16MB
+
+UPLOAD_DIR = Path(__file__).parent / "uploads"
 
 # 对话历史（内存中）
 _history: list[tuple[str, str]] = []
@@ -89,6 +94,41 @@ def api_load():
         "chars": len(text),
         "chunks": len(chunks),
     })
+
+
+@app.route("/api/upload", methods=["POST"])
+def api_upload():
+    """上传本地文件到知识库"""
+    global _history
+    file = request.files.get("file")
+    if not file or not file.filename:
+        return jsonify({"error": "请选择文件"}), 400
+
+    filename = secure_filename(file.filename)
+    UPLOAD_DIR.mkdir(exist_ok=True)
+    filepath = UPLOAD_DIR / filename
+    file.save(str(filepath))
+
+    try:
+        text = read_file(str(filepath))
+    except ValueError as e:
+        filepath.unlink(missing_ok=True)
+        return jsonify({"error": str(e)}), 400
+
+    chunks = chunk(text, filename)
+
+    retriever = Retriever()
+    try:
+        retriever.add_documents(chunks)
+    except Exception as e:
+        filepath.unlink(missing_ok=True)
+        return jsonify({"error": f"存入知识库失败: {e}"}), 500
+
+    filepath.unlink(missing_ok=True)  # 用完即删
+    _titles[filename] = filename
+    _save_titles(_titles)
+    _history = []
+    return jsonify({"ok": True, "title": filename, "chars": len(text), "chunks": len(chunks)})
 
 
 @app.route("/api/ask", methods=["POST"])

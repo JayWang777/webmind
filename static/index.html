@@ -485,6 +485,11 @@
     <button class="btn btn-primary" id="loadBtn" onclick="loadUrl()">加载到知识库</button>
   </div>
 
+  <div class="section-label">上传文件（PDF / TXT / MD）</div>
+  <div class="input-group">
+    <input id="fileInput" type="file" accept=".pdf,.txt,.md,.markdown" onchange="uploadFile()" style="font-size:12px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text2);">
+  </div>
+
   <div class="section-label">已加载</div>
   <div class="source-list" id="sourceList">
     <div class="empty-state">知识库为空，请加载网页</div>
@@ -521,6 +526,27 @@
 
 <script>
 let selectedSource = null;  // null = 全部
+
+async function uploadFile() {
+  const input = document.getElementById('fileInput');
+  const file = input.files[0];
+  if (!file) return;
+
+  const formData = new FormData();
+  formData.append('file', file);
+  toast(`正在上传并解析 ${file.name}...`);
+
+  try {
+    const resp = await fetch('/api/upload', { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (data.error) { toast('error', data.error); return; }
+    toast(`已加载！提取了 ${data.chars} 字符，切分为 ${data.chunks} 个片段`);
+    input.value = '';
+    refreshStatus();
+  } catch (e) {
+    toast('error', '上传失败');
+  }
+}
 
 async function loadUrl() {
   const input = document.getElementById('urlInput');
