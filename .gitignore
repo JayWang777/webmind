@@ -1,5 +1,6 @@
 .env
 chroma_db/
+titles.json
 __pycache__/
 .pytest_cache/
 *.pyc

@@ -1,4 +1,5 @@
 """WebMind Flask 后端 — 提供 API 并托管前端页面"""
+import json
 import sys
 from pathlib import Path
 
@@ -13,9 +14,27 @@ from llm import ask_llm, ask_llm_stream
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 
-# 对话历史和网页标题（内存中，重启丢失）
+# 对话历史（内存中）
 _history: list[tuple[str, str]] = []
-_titles: dict[str, str] = {}
+
+# 网页标题持久化到文件
+TITLES_FILE = Path(__file__).parent / "titles.json"
+
+
+def _load_titles() -> dict[str, str]:
+    try:
+        with open(TITLES_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def _save_titles(titles: dict[str, str]):
+    with open(TITLES_FILE, "w", encoding="utf-8") as f:
+        json.dump(titles, f, ensure_ascii=False)
+
+
+_titles = _load_titles()
 
 
 def _extract_title_from_text(text: str) -> str:
@@ -60,6 +79,7 @@ def api_load():
     title = get_title(url) or _extract_title_from_text(text)
     if title:
         _titles[url] = title
+        _save_titles(_titles)
     _history = []
     return jsonify({
         "ok": True,
@@ -149,6 +169,7 @@ def api_delete():
     retriever = Retriever()
     retriever.remove_source(source)
     _titles.pop(source, None)
+    _save_titles(_titles)
     return jsonify({"ok": True})
 
 
@@ -160,6 +181,7 @@ def api_reset():
     retriever.reset()
     _history = []
     _titles = {}
+    _save_titles(_titles)
     return jsonify({"ok": True})
 
 
