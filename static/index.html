@@ -363,6 +363,12 @@
   }
   .msg-body th { background: var(--bg); }
 
+  .msg-body.streaming {
+    white-space: pre-wrap;
+    font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+    font-size: 13px;
+  }
+
   .message .time {
     font-size: 10px;
     opacity: 0.6;
@@ -597,8 +603,11 @@ async function askQuestion(event) {
         if (!aiDiv) {
           removeTyping(typingId);
           aiDiv = addMessageRaw('ai', '');
+          aiDiv.querySelector('.msg-body').classList.add('streaming');
         }
-        aiDiv.querySelector('.msg-body').innerHTML = marked.parse(fullText);
+        // 流式中：显示原始文本，不做 Markdown 渲染
+        const bodyEl = aiDiv.querySelector('.msg-body');
+        bodyEl.textContent = fullText;
         document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
       }
     }
@@ -607,6 +616,11 @@ async function askQuestion(event) {
       removeTyping(typingId);
       addMessage('ai', '（未收到回答）');
     } else {
+      // 流式结束：一次性渲染完整 Markdown
+      const bodyEl = aiDiv.querySelector('.msg-body');
+      bodyEl.classList.remove('streaming');
+      bodyEl.innerHTML = marked.parse(fullText);
+      aiDiv.querySelector('.time').textContent = new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
       saveHistory();
     }
   } catch (e) {
