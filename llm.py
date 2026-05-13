@@ -73,7 +73,7 @@ def ask_llm(question: str, context: list[str], history: list[tuple[str, str]] | 
             "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
             "Content-Type": "application/json",
         },
-        json={"model": MODEL, "messages": messages, "temperature": 0.3, "stream": False},
+        json={"model": MODEL, "messages": messages, "temperature": 0.3, "max_tokens": 4096, "stream": False},
         timeout=60,
     )
     resp.raise_for_status()
@@ -93,7 +93,7 @@ def ask_llm_stream(question: str, context: list[str], history: list[tuple[str, s
             "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
             "Content-Type": "application/json",
         },
-        json={"model": MODEL, "messages": messages, "temperature": 0.3, "stream": True},
+        json={"model": MODEL, "messages": messages, "temperature": 0.3, "max_tokens": 4096, "stream": True},
         timeout=120,
         stream=True,
     )

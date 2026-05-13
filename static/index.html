@@ -501,7 +501,10 @@
 <!-- 对话区 -->
 <main class="main">
   <div class="chat-header">
-    <span>对话</span>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span>对话</span>
+      <span id="focusHint" style="display:none;font-size:11px;font-weight:400;color:var(--primary);background:rgba(59,130,246,0.1);padding:2px 8px;border-radius:10px;"></span>
+    </div>
     <div style="display:flex;align-items:center;gap:12px;">
       <button class="btn-clear" onclick="clearChat()" title="清空对话">清空对话</button>
       <span class="status" id="statusText">
@@ -583,8 +586,14 @@ async function askQuestion(event) {
   if (!question) return;
 
   // 渲染用户消息
-  const prefix = selectedSource ? `[聚焦: ${selectedSource.slice(0, 60)}...] ` : '';
-  addMessage('user', prefix + question);
+  if (selectedSource) {
+    const srcTitle = document.querySelector('.source-item.active .info .t')?.textContent || selectedSource;
+    document.getElementById('focusHint').textContent = `🔍 ${srcTitle}`;
+    document.getElementById('focusHint').style.display = 'inline';
+  } else {
+    document.getElementById('focusHint').style.display = 'none';
+  }
+  addMessage('user', question);
   input.value = '';
   btn.disabled = true;
 

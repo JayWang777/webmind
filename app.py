@@ -85,7 +85,6 @@ def api_load():
     if title:
         _titles[url] = title
         _save_titles(_titles)
-    _history = []
     return jsonify({
         "ok": True,
         "title": title or "",
@@ -130,7 +129,6 @@ def api_upload():
     filepath.unlink(missing_ok=True)  # 用完即删
     _titles[display_name] = display_name
     _save_titles(_titles)
-    _history = []
     return jsonify({"ok": True, "title": display_name, "chars": len(text), "chunks": len(chunks)})
 
 
