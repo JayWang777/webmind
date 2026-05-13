@@ -131,14 +131,22 @@ def api_ask_stream():
     docs = retriever.query(question, source=source)
 
     def generate():
-        full_answer = []
+        full_parts = []
         try:
             for chunk in ask_llm_stream(question, docs, _history):
-                full_answer.append(chunk)
+                full_parts.append(chunk)
                 yield f"data: {chunk}\n\n"
         except Exception as e:
             yield f"data: [ERROR]{e}\n\n"
-        _history.append((question, "".join(full_answer)))
+        full_text = "".join(full_parts)
+        # 后端渲染 Markdown → HTML
+        try:
+            import markdown
+            rendered = markdown.markdown(full_text, extensions=["tables", "fenced_code"])
+            yield f"data: [RENDERED]{rendered}\n\n"
+        except Exception:
+            pass
+        _history.append((question, full_text))
 
     return Response(
         stream_with_context(generate()),
