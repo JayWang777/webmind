@@ -25,6 +25,9 @@ def crawl(url: str) -> str:
     for tag in soup(["script", "style", "nav", "footer", "noscript"]):
         tag.decompose()
 
+    # 提取标题和元数据（作者、时间等）
+    meta_text = _extract_meta(soup)
+
     # 方法一：找文章主体容器
     main = _find_main_content(soup, url)
 
@@ -38,7 +41,12 @@ def crawl(url: str) -> str:
     if not content_text.strip():
         raise ValueError("该网页没有可提取的正文内容")
 
-    return content_text
+    # 拼接：标题/元数据 + 正文
+    parts = []
+    if meta_text:
+        parts.append(meta_text)
+    parts.append(content_text)
+    return "\n\n---\n\n".join(parts)
 
 
 def _extract_text(element) -> str:
@@ -67,6 +75,58 @@ def _extract_from_p_tags(soup) -> str:
         if text and len(text) > 10:
             text_parts.append(text)
     return "\n\n".join(text_parts)
+
+
+def _extract_meta(soup) -> str:
+    """提取文章标题和元数据（作者、时间、来源等）"""
+    lines = []
+
+    # 标题：h1（最常见）
+    h1 = soup.find("h1")
+    if h1:
+        title = h1.get_text(strip=True)
+        if title and len(title) > 4:
+            lines.append(f"标题：{title}")
+
+    # 标题备选：特定 class
+    if not lines:
+        for tag in soup.find_all(attrs={"class": ["main-title", "article-title", "title"]}):
+            t = tag.get_text(strip=True)
+            if t and len(t) > 4:
+                lines.append(f"标题：{t}")
+                break
+
+    # 时间
+    for tag in soup.find_all(["time", "span", "div"]):
+        text = tag.get_text(strip=True)
+        if _looks_like_datetime(text):
+            lines.append(f"时间：{text}")
+            break
+
+    # 来源 / 作者
+    for tag in soup.find_all(["span", "div", "p", "a"]):
+        text = tag.get_text(strip=True)
+        if "来源" in text or "作者" in text or "编辑" in text:
+            if len(text) > 4 and len(text) < 50:
+                lines.append(text)
+                break
+
+    return "\n".join(lines) if lines else ""
+
+
+def _looks_like_datetime(text: str) -> bool:
+    """判断文本是否像日期时间"""
+    import re
+    # 匹配 2026-05-13、2026年05月13日、05月13日、HH:MM 等
+    patterns = [
+        r"\d{4}[-/年]\d{1,2}[-/月]\d{1,2}",
+        r"\d{1,2}月\d{1,2}日",
+        r"\d{2}:\d{2}",
+    ]
+    for p in patterns:
+        if re.search(p, text):
+            return True
+    return False
 
 
 def _find_main_content(soup, url: str = ""):
