@@ -499,6 +499,7 @@ async function resetKb() {
   refreshStatus();
   document.getElementById('chatMessages').innerHTML =
     '<div style="text-align:center;color:var(--text2);margin-top:60px;font-size:14px;">加载网页后开始提问</div>';
+  localStorage.removeItem('webmind_history');
   toast('知识库已清空');
 }
 
@@ -587,7 +588,39 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-// 页面加载时刷新状态
+// 对话历史持久化（localStorage）
+function saveHistory() {
+  const msgs = [];
+  document.querySelectorAll('#chatMessages .message').forEach(el => {
+    if (el.classList.contains('user')) msgs.push({role:'user', text: el.textContent});
+    if (el.classList.contains('ai')) msgs.push({role:'ai', text: el.innerHTML});
+  });
+  localStorage.setItem('webmind_history', JSON.stringify(msgs.slice(-20)));
+}
+
+function loadHistory() {
+  try {
+    const data = JSON.parse(localStorage.getItem('webmind_history') || '[]');
+    data.forEach(m => {
+      const div = document.createElement('div');
+      div.className = `message ${m.role}`;
+      div.innerHTML = m.text;
+      document.getElementById('chatMessages').appendChild(div);
+    });
+    const container = document.getElementById('chatMessages');
+    if (container.lastChild) container.scrollTop = container.scrollHeight;
+  } catch(e) {}
+}
+
+// 修改 addMessage 以同时保存
+const _addMessage = addMessage;
+addMessage = function(role, text) {
+  _addMessage(role, text);
+  saveHistory();
+};
+
+// 加载历史和状态
+loadHistory();
 refreshStatus();
 </script>
 </body>
