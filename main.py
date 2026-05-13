@@ -19,6 +19,7 @@ def cmd_load(url: str):
     print(f"已切分为 {len(chunks)} 个片段")
 
     retriever = Retriever()
+    retriever.reset()  # 清空旧数据，只保留当前网页
     try:
         retriever.add_documents(chunks)
         print(f"已存入知识库，可以开始提问了！")
@@ -101,6 +102,8 @@ def interactive_mode():
                 continue
             chunks = chunk(text, url)
             print(f"已切分为 {len(chunks)} 个片段")
+            retriever.reset()
+            history.clear()  # 加载新网页时清空历史
             try:
                 retriever.add_documents(chunks)
                 print("已存入知识库，可以开始提问了！")
