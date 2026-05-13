@@ -121,6 +121,19 @@
     border: 1px solid var(--red);
   }
 
+  .btn-clear {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text2);
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .btn-clear:hover { color: var(--text); border-color: var(--text2); }
+
   .btn-danger:hover:not(:disabled) {
     background: rgba(239,68,68,0.1);
   }
@@ -430,9 +443,12 @@
 <main class="main">
   <div class="chat-header">
     <span>对话</span>
-    <span class="status" id="statusText">
-      <span class="dot-status empty"></span> 知识库为空
-    </span>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="btn-clear" onclick="clearChat()" title="清空对话">清空对话</button>
+      <span class="status" id="statusText">
+        <span class="dot-status empty"></span> 知识库为空
+      </span>
+    </div>
   </div>
 
   <div class="chat-messages" id="chatMessages">
@@ -587,6 +603,12 @@ function deleteMessage(event, el) {
   event.stopPropagation();
   el.remove();
   saveHistory();
+}
+
+function clearChat() {
+  document.getElementById('chatMessages').innerHTML =
+    '<div style="text-align:center;color:var(--text2);margin-top:60px;font-size:14px;">加载网页后开始提问</div>';
+  localStorage.removeItem('webmind_history');
 }
 
 function addTyping() {
