@@ -42,7 +42,6 @@ def api_load():
     chunks = chunk(text, url)
 
     retriever = Retriever()
-    retriever.reset()
     try:
         retriever.add_documents(chunks)
     except Exception as e:
