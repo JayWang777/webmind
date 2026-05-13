@@ -8,7 +8,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from flask import Flask, request, jsonify, send_from_directory, Response, stream_with_context
-from werkzeug.utils import secure_filename
 from crawler import crawl
 from chunker import chunk
 from retriever import Retriever
@@ -104,9 +103,13 @@ def api_upload():
     if not file or not file.filename:
         return jsonify({"error": "请选择文件"}), 400
 
-    filename = secure_filename(file.filename)
+    # 保留原始文件名用于显示，生成 UUID 文件名避免中文问题
+    display_name = file.filename
+    suffix = Path(display_name).suffix
+    import uuid
+    safe_name = uuid.uuid4().hex + suffix
     UPLOAD_DIR.mkdir(exist_ok=True)
-    filepath = UPLOAD_DIR / filename
+    filepath = UPLOAD_DIR / safe_name
     file.save(str(filepath))
 
     try:
@@ -115,7 +118,7 @@ def api_upload():
         filepath.unlink(missing_ok=True)
         return jsonify({"error": str(e)}), 400
 
-    chunks = chunk(text, filename)
+    chunks = chunk(text, display_name)
 
     retriever = Retriever()
     try:
@@ -125,10 +128,10 @@ def api_upload():
         return jsonify({"error": f"存入知识库失败: {e}"}), 500
 
     filepath.unlink(missing_ok=True)  # 用完即删
-    _titles[filename] = filename
+    _titles[display_name] = display_name
     _save_titles(_titles)
     _history = []
-    return jsonify({"ok": True, "title": filename, "chars": len(text), "chunks": len(chunks)})
+    return jsonify({"ok": True, "title": display_name, "chars": len(text), "chunks": len(chunks)})
 
 
 @app.route("/api/ask", methods=["POST"])
