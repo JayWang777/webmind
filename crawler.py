@@ -194,7 +194,20 @@ def _find_main_content(soup, url: str = ""):
     if candidates:
         return max(candidates, key=lambda t: len(t.get_text(strip=True)))
 
-    # 兜底：返回 body
+    # 兜底策略：找包含最多 <p> 标签的 div（文章正文常见模式）
+    best_tag = None
+    best_p_count = 0
+    for tag in soup.find_all(["div", "section"]):
+        p_count = len(tag.find_all("p"))
+        if p_count > best_p_count and p_count >= 3:
+            text_len = len(tag.get_text(strip=True))
+            if text_len > 200:
+                best_p_count = p_count
+                best_tag = tag
+    if best_tag:
+        return best_tag
+
+    # 最后兜底：返回 body
     body = soup.find("body")
     return body if body else soup
 
