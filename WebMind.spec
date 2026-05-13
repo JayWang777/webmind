@@ -8,6 +8,7 @@ a = Analysis(
         ('static', 'static'),
         ('titles.json', '.'),
         ('.env', '.'),
+        (r'C:\Users\Wangc\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\rfc3987_syntax', 'rfc3987_syntax'),
     ],
     hiddenimports=[
         'sentence_transformers',
