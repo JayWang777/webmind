@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WebMind - 网页知识问答</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/marked@15.0.8/marked.min.js"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/marked/15.0.8/marked.min.js"></script>
+<script>if(typeof marked==='undefined')document.write('<script src="https://unpkg.com/marked@15.0.8/marked.min.js"><\/script>')</script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -619,7 +620,12 @@ async function askQuestion(event) {
       // 流式结束：一次性渲染完整 Markdown
       const bodyEl = aiDiv.querySelector('.msg-body');
       bodyEl.classList.remove('streaming');
-      bodyEl.innerHTML = marked.parse(fullText);
+      if (typeof marked !== 'undefined') {
+        bodyEl.innerHTML = marked.parse(fullText);
+      } else {
+        bodyEl.style.whiteSpace = 'pre-wrap';
+        bodyEl.textContent = fullText;
+      }
       aiDiv.querySelector('.time').textContent = new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
       saveHistory();
     }
@@ -684,12 +690,17 @@ async function refreshStatus() {
   }
 }
 
+function renderMd(text) {
+  if (typeof marked !== 'undefined') return marked.parse(text);
+  return text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function addMessageRaw(role, text) {
   const container = document.getElementById('chatMessages');
   const div = document.createElement('div');
   div.className = `message ${role}`;
   div.setAttribute('data-msg-id', Date.now());
-  const bodyHtml = role === 'ai' && text ? marked.parse(text) : text;
+  const bodyHtml = role === 'ai' && text ? renderMd(text) : text;
   div.innerHTML = `<button class="msg-del" onclick="deleteMessage(event, this.parentElement)" title="删除此消息">&times;</button><div class="msg-body">${bodyHtml}</div><span class="time"></span>`;
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
@@ -775,7 +786,7 @@ function loadHistory() {
       const div = document.createElement('div');
       div.className = `message ${m.role}`;
       div.setAttribute('data-msg-id', Date.now() + Math.random());
-      const bodyHtml = m.role === 'ai' ? marked.parse(m.text) : m.text;
+      const bodyHtml = m.role === 'ai' ? renderMd(m.text) : m.text;
       div.innerHTML = `<button class="msg-del" onclick="deleteMessage(event, this.parentElement)" title="删除此消息">&times;</button><div class="msg-body">${bodyHtml}</div><span class="time">--</span>`;
       container.appendChild(div);
     });
