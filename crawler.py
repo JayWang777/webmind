@@ -130,6 +130,18 @@ def _extract_meta(soup) -> str:
                 lines.append(f"标题：{t}")
                 break
 
+    # 标题备选：<title> 标签
+    if not lines:
+        t = soup.find("title")
+        if t:
+            raw = t.get_text(strip=True)
+            # 去掉网站名称后缀
+            for sep in [" - ", " | ", "_", "—"]:
+                if sep in raw:
+                    raw = raw.split(sep)[0]
+            if raw and len(raw) > 2:
+                lines.append(f"标题：{raw}")
+
     # 时间
     for tag in soup.find_all(["time", "span", "div"]):
         text = tag.get_text(strip=True)

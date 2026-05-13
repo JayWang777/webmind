@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from flask import Flask, request, jsonify, send_from_directory, Response, stream_with_context
-from crawler import crawl, get_title
+from crawler import crawl
 from chunker import chunk
 from retriever import Retriever
 from llm import ask_llm, ask_llm_stream
@@ -75,8 +75,8 @@ def api_load():
     except Exception as e:
         return jsonify({"error": f"存入知识库失败: {e}"}), 500
 
-    # 从已爬取文本中提取标题（避免二次请求）
-    title = get_title(url) or _extract_title_from_text(text)
+    # 从已爬文本中提取标题（一次请求完成，不另发 HTTP）
+    title = _extract_title_from_text(text)
     if title:
         _titles[url] = title
         _save_titles(_titles)
