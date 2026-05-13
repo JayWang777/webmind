@@ -601,8 +601,8 @@ async function askQuestion(event) {
           continue;
         }
         if (data.startsWith('[RENDERED]')) {
-          // 收到后端渲染好的 HTML，直接替换
-          fullTextRendered = data.slice(10);
+          // 后端渲染好的 HTML（Base64 编码）
+          fullTextRendered = atob(data.slice(10));
           continue;
         }
         fullText += data;

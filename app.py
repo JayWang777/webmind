@@ -1,4 +1,5 @@
 """WebMind Flask 后端 — 提供 API 并托管前端页面"""
+import base64
 import json
 import sys
 from pathlib import Path
@@ -139,11 +140,12 @@ def api_ask_stream():
         except Exception as e:
             yield f"data: [ERROR]{e}\n\n"
         full_text = "".join(full_parts)
-        # 后端渲染 Markdown → HTML
+        # 后端渲染 Markdown → HTML，Base64 编码防止换行切断
         try:
             import markdown
             rendered = markdown.markdown(full_text, extensions=["tables", "fenced_code"])
-            yield f"data: [RENDERED]{rendered}\n\n"
+            encoded = base64.b64encode(rendered.encode("utf-8")).decode("ascii")
+            yield f"data: [RENDERED]{encoded}\n\n"
         except Exception:
             pass
         _history.append((question, full_text))
