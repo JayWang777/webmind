@@ -547,7 +547,7 @@ async function uploadFile() {
     input.value = '';
     refreshStatus();
   } catch (e) {
-    toast('error', '上传失败，请检查后端是否启动');
+    toast('error', '上传失败: ' + (e.message || '请检查后端是否启动'));
   }
 }
 
@@ -571,7 +571,7 @@ async function loadUrl() {
     input.value = '';
     refreshStatus();
   } catch (e) {
-    toast('error', '网络请求失败');
+    toast('error', '请求失败: ' + (e.message || '请检查后端'));
   } finally {
     btn.disabled = false;
     btn.textContent = '加载到知识库';
