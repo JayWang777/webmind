@@ -51,13 +51,16 @@ class Retriever:
             ids=ids,
         )
 
-    def query(self, question: str, top_k: int = 3) -> list[str]:
-        """检索最相关的文档片段"""
+    def query(self, question: str, top_k: int = 3, source: str | None = None) -> list[str]:
+        """检索最相关的文档片段
+
+        source: 可选，限定只搜索某个来源网页
+        """
         embedding = self._embed([question])[0]
-        results = self.collection.query(
-            query_embeddings=[embedding],
-            n_results=top_k,
-        )
+        kwargs = {"query_embeddings": [embedding], "n_results": top_k}
+        if source:
+            kwargs["where"] = {"source": source}
+        results = self.collection.query(**kwargs)
         # results["documents"] 是 list[list[str]]
         docs = results.get("documents", [[]])[0]
         return docs if docs else []

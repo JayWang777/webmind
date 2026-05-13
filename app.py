@@ -64,7 +64,8 @@ def api_ask():
     if retriever.is_empty:
         return jsonify({"error": "知识库为空，请先加载网页"}), 400
 
-    docs = retriever.query(question)
+    source = (data.get("source") or "").strip() or None
+    docs = retriever.query(question, source=source)
     try:
         answer = ask_llm(question, docs, _history)
     except Exception as e:

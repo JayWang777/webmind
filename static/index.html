@@ -143,6 +143,19 @@
     align-items: center;
     gap: 8px;
     word-break: break-all;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .source-item:hover { color: var(--text); }
+  .source-item.active {
+    border-color: var(--primary);
+    color: var(--text);
+  }
+  .source-item.all-sources {
+    font-weight: 600;
+    color: var(--text);
   }
 
   .source-item .dot {
@@ -373,6 +386,8 @@
 </main>
 
 <script>
+let selectedSource = null;  // null = 全部
+
 async function loadUrl() {
   const input = document.getElementById('urlInput');
   const btn = document.getElementById('loadBtn');
@@ -408,7 +423,8 @@ async function askQuestion(event) {
   if (!question) return;
 
   // 渲染用户消息
-  addMessage('user', question);
+  const prefix = selectedSource ? `[聚焦: ${selectedSource.slice(0, 60)}...] ` : '';
+  addMessage('user', prefix + question);
   input.value = '';
   btn.disabled = true;
 
@@ -416,10 +432,12 @@ async function askQuestion(event) {
   const typingId = addTyping();
 
   try {
+    const body = { question };
+    if (selectedSource) body.source = selectedSource;
     const resp = await fetch('/api/ask', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({question}),
+      body: JSON.stringify(body),
     });
     const data = await resp.json();
     removeTyping(typingId);
@@ -436,10 +454,16 @@ async function askQuestion(event) {
 async function resetKb() {
   if (!confirm('确认清空知识库？')) return;
   await fetch('/api/reset', {method: 'POST'});
+  selectedSource = null;
   refreshStatus();
   document.getElementById('chatMessages').innerHTML =
     '<div style="text-align:center;color:var(--text2);margin-top:60px;font-size:14px;">加载网页后开始提问</div>';
   toast('知识库已清空');
+}
+
+function selectSource(source) {
+  selectedSource = source;
+  refreshStatus();
 }
 
 async function refreshStatus() {
@@ -451,15 +475,19 @@ async function refreshStatus() {
   const statusText = document.getElementById('statusText');
 
   if (data.is_empty) {
+    selectedSource = null;
     list.innerHTML = '<div class="empty-state">知识库为空，请加载网页</div>';
     dot.className = 'dot-status empty';
     statusText.innerHTML = '<span class="dot-status empty"></span> 知识库为空';
   } else {
-    list.innerHTML = data.sources.map(s =>
-      `<div class="source-item"><span class="dot"></span>${s}</div>`
+    let html = `<div class="source-item all-sources${selectedSource === null ? ' active' : ''}" onclick="selectSource(null)">📖 全部网页</div>`;
+    html += data.sources.map(s =>
+      `<div class="source-item${selectedSource === s ? ' active' : ''}" onclick="selectSource('${s.replace(/'/g, "\\'")}')"><span class="dot"></span>${s}</div>`
     ).join('');
+    list.innerHTML = html;
     dot.className = 'dot-status active';
-    statusText.innerHTML = `<span class="dot-status active"></span> ${data.count} 个片段 · ${data.sources.length} 个网页`;
+    const focusText = selectedSource ? '聚焦模式' : data.count + ' 个片段';
+    statusText.innerHTML = `<span class="dot-status active"></span> ${focusText} · ${data.sources.length} 个网页`;
   }
 }
 
