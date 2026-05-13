@@ -133,16 +133,15 @@ def _is_noise(line: str) -> bool:
         return True
     noise_keywords = [
         "Copyright", "版权", "All Rights",
-        "责任编辑", "编辑：",
         "请点击", "点此", "推荐阅读", "相关文章", "广告",
-        "分享到", "收藏", "点赞", "评论", "举报",
+        "分享到", "收藏", "点赞", "举报",
         "var ", "function(", "window.", "document.",
     ]
     for kw in noise_keywords:
         if kw in line:
             return True
-    # 纯数字+少量字符的行（如时间、计数）
+    # 过滤太短的无意义行（如单个数字、符号）
     letters = sum(1 for c in line if c.isalpha() or ord(c) > 127)
-    if letters < 3:
+    if letters < 2:
         return True
     return False
