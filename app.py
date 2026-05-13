@@ -6,15 +6,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from flask import Flask, request, jsonify, send_from_directory
-from crawler import crawl
+from crawler import crawl, get_title
 from chunker import chunk
 from retriever import Retriever
 from llm import ask_llm
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 
-# 对话历史（内存中，重启丢失）
+# 对话历史和网页标题（内存中，重启丢失）
 _history: list[tuple[str, str]] = []
+_titles: dict[str, str] = {}
 
 
 @app.route("/")
@@ -47,8 +48,17 @@ def api_load():
     except Exception as e:
         return jsonify({"error": f"存入知识库失败: {e}"}), 500
 
+    title = get_title(url)
+    if title:
+        _titles[url] = title
     _history = []
-    return jsonify({"ok": True, "chars": len(text), "chunks": len(chunks)})
+    return jsonify({
+        "ok": True,
+        "title": title or "",
+        "url": url,
+        "chars": len(text),
+        "chunks": len(chunks),
+    })
 
 
 @app.route("/api/ask", methods=["POST"])
@@ -79,9 +89,10 @@ def api_ask():
 def api_status():
     """返回知识库状态"""
     retriever = Retriever()
+    sources = retriever.get_sources()
     return jsonify({
         "count": retriever.count(),
-        "sources": retriever.get_sources(),
+        "sources": [{"url": s, "title": _titles.get(s, "")} for s in sources],
         "is_empty": retriever.is_empty,
     })
 
@@ -95,16 +106,18 @@ def api_delete():
         return jsonify({"error": "请指定要删除的网页"}), 400
     retriever = Retriever()
     retriever.remove_source(source)
+    _titles.pop(source, None)
     return jsonify({"ok": True})
 
 
 @app.route("/api/reset", methods=["POST"])
 def api_reset():
     """清空知识库"""
-    global _history
+    global _history, _titles
     retriever = Retriever()
     retriever.reset()
     _history = []
+    _titles = {}
     return jsonify({"ok": True})
 
 

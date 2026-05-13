@@ -77,6 +77,27 @@ def _extract_from_p_tags(soup) -> str:
     return "\n\n".join(text_parts)
 
 
+def get_title(url: str) -> str:
+    """获取网页标题（不做完整爬取，仅提取标题）"""
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=10)
+        resp.raise_for_status()
+    except requests.RequestException:
+        return ""
+    resp.encoding = resp.apparent_encoding
+    soup = BeautifulSoup(resp.text, "html.parser")
+    h1 = soup.find("h1")
+    if h1:
+        title = h1.get_text(strip=True)
+        if title and len(title) > 2:
+            return title
+    # 备选：title 标签
+    t = soup.find("title")
+    if t:
+        return t.get_text(strip=True)
+    return ""
+
+
 def _extract_meta(soup) -> str:
     """提取文章标题和元数据（作者、时间、来源等）"""
     lines = []
