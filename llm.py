@@ -1,3 +1,4 @@
+import json
 import os
 import requests
 from dotenv import load_dotenv
@@ -9,14 +10,8 @@ DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
 MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
 
 
-def ask_llm(question: str, context: list[str], history: list[tuple[str, str]] | None = None) -> str:
-    """根据文档片段回答问题
-
-    history: 之前的对话记录，每项为 (问题, 回答)
-    """
-    if not DEEPSEEK_API_KEY:
-        raise ValueError("请在 .env 文件中配置 DEEPSEEK_API_KEY")
-
+def _build_messages(question: str, context: list[str], history: list[tuple[str, str]] | None = None) -> list[dict]:
+    """构建 API 请求的消息列表"""
     context_text = "\n\n---\n\n".join(context) if context else "无相关内容"
 
     messages = [
@@ -34,24 +29,24 @@ def ask_llm(question: str, context: list[str], history: list[tuple[str, str]] | 
         },
     ]
 
-    # 先把文档内容作为一轮对话放进去
-    messages.append({
-        "role": "user",
-        "content": f"以下是需要参考的文档内容：\n\n{context_text}",
-    })
-    messages.append({
-        "role": "assistant",
-        "content": "好的，我已经阅读了文档内容，请提问。",
-    })
+    messages.append({"role": "user", "content": f"以下是需要参考的文档内容：\n\n{context_text}"})
+    messages.append({"role": "assistant", "content": "好的，我已经阅读了文档内容，请提问。"})
 
-    # 插入历史对话
     if history:
-        for q, a in history[-5:]:  # 保留最近 5 轮
+        for q, a in history[-5:]:
             messages.append({"role": "user", "content": q})
             messages.append({"role": "assistant", "content": a})
 
-    # 当前问题
     messages.append({"role": "user", "content": question})
+    return messages
+
+
+def ask_llm(question: str, context: list[str], history: list[tuple[str, str]] | None = None) -> str:
+    """根据文档片段回答问题"""
+    if not DEEPSEEK_API_KEY:
+        raise ValueError("请在 .env 文件中配置 DEEPSEEK_API_KEY")
+
+    messages = _build_messages(question, context, history)
 
     resp = requests.post(
         f"{DEEPSEEK_BASE_URL}/v1/chat/completions",
@@ -59,14 +54,45 @@ def ask_llm(question: str, context: list[str], history: list[tuple[str, str]] | 
             "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
             "Content-Type": "application/json",
         },
-        json={
-            "model": MODEL,
-            "messages": messages,
-            "temperature": 0.3,
-            "stream": False,
-        },
+        json={"model": MODEL, "messages": messages, "temperature": 0.3, "stream": False},
         timeout=60,
     )
     resp.raise_for_status()
-    data = resp.json()
-    return data["choices"][0]["message"]["content"]
+    return resp.json()["choices"][0]["message"]["content"]
+
+
+def ask_llm_stream(question: str, context: list[str], history: list[tuple[str, str]] | None = None):
+    """流式问答——逐块返回 AI 回答内容"""
+    if not DEEPSEEK_API_KEY:
+        raise ValueError("请在 .env 文件中配置 DEEPSEEK_API_KEY")
+
+    messages = _build_messages(question, context, history)
+
+    resp = requests.post(
+        f"{DEEPSEEK_BASE_URL}/v1/chat/completions",
+        headers={
+            "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        json={"model": MODEL, "messages": messages, "temperature": 0.3, "stream": True},
+        timeout=120,
+        stream=True,
+    )
+    resp.raise_for_status()
+
+    for line in resp.iter_lines():
+        if not line:
+            continue
+        line = line.decode("utf-8")
+        if line.startswith("data: "):
+            data_str = line[6:]
+            if data_str.strip() == "[DONE]":
+                break
+            try:
+                chunk = json.loads(data_str)
+                delta = chunk.get("choices", [{}])[0].get("delta", {})
+                content = delta.get("content", "")
+                if content:
+                    yield content
+            except json.JSONDecodeError:
+                continue

@@ -5,11 +5,11 @@ from pathlib import Path
 # 确保能导入同目录下的模块
 sys.path.insert(0, str(Path(__file__).parent))
 
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, Response, stream_with_context
 from crawler import crawl, get_title
 from chunker import chunk
 from retriever import Retriever
-from llm import ask_llm
+from llm import ask_llm, ask_llm_stream
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 
@@ -83,6 +83,39 @@ def api_ask():
 
     _history.append((question, answer))
     return jsonify({"answer": answer, "sources": docs})
+
+
+@app.route("/api/ask/stream", methods=["POST"])
+def api_ask_stream():
+    """流式提问——SSE 实时返回"""
+    global _history
+    data = request.get_json(silent=True) or {}
+    question = (data.get("question") or "").strip()
+    if not question:
+        return jsonify({"error": "请输入问题"}), 400
+
+    retriever = Retriever()
+    if retriever.is_empty:
+        return jsonify({"error": "知识库为空，请先加载网页"}), 400
+
+    source = (data.get("source") or "").strip() or None
+    docs = retriever.query(question, source=source)
+
+    def generate():
+        full_answer = []
+        try:
+            for chunk in ask_llm_stream(question, docs, _history):
+                full_answer.append(chunk)
+                yield f"data: {chunk}\n\n"
+        except Exception as e:
+            yield f"data: [ERROR]{e}\n\n"
+        _history.append((question, "".join(full_answer)))
+
+    return Response(
+        stream_with_context(generate()),
+        mimetype="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.route("/api/status", methods=["GET"])

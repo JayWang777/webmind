@@ -556,25 +556,59 @@ async function askQuestion(event) {
   input.value = '';
   btn.disabled = true;
 
-  // 渲染 "思考中" 动画
+  // 渲染 "思考中" 动画，然后切换到流式回答
   const typingId = addTyping();
 
   try {
     const body = { question };
     if (selectedSource) body.source = selectedSource;
-    const resp = await fetch('/api/ask', {
+    const resp = await fetch('/api/ask/stream', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(body),
     });
-    const data = await resp.json();
-    removeTyping(typingId);
-    if (data.error) { addMessage('ai', '❌ ' + data.error); return; }
-    let answerText = data.answer;
-    if (data.sources?.length) {
-      answerText += '\n\n---\n📎 ' + data.sources.map(d => '_' + d.slice(0, 60) + '..._').join(' · ');
+
+    if (!resp.ok) {
+      removeTyping(typingId);
+      addMessage('ai', '❌ 请求失败');
+      btn.disabled = false;
+      return;
     }
-    addMessage('ai', answerText);
+
+    // 第一次收到数据时，移除打字动画，创建 AI 消息气泡
+    let aiDiv = null;
+    let fullText = '';
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      const lines = chunk.split('\n');
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6);
+        if (data.startsWith('[ERROR]')) {
+          fullText += '❌ ' + data.slice(7);
+          continue;
+        }
+        fullText += data;
+        if (!aiDiv) {
+          removeTyping(typingId);
+          aiDiv = addMessageRaw('ai', '');
+        }
+        aiDiv.querySelector('.msg-body').innerHTML = marked.parse(fullText);
+        document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+      }
+    }
+
+    if (!aiDiv) {
+      removeTyping(typingId);
+      addMessage('ai', '（未收到回答）');
+    } else {
+      saveHistory();
+    }
   } catch (e) {
     removeTyping(typingId);
     addMessage('ai', '❌ 请求失败，请检查网络');
@@ -636,18 +670,22 @@ async function refreshStatus() {
   }
 }
 
-function addMessage(role, text) {
+function addMessageRaw(role, text) {
   const container = document.getElementById('chatMessages');
   const div = document.createElement('div');
   div.className = `message ${role}`;
   div.setAttribute('data-msg-id', Date.now());
-  const now = new Date();
-  const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
-  // AI 消息渲染 Markdown
-  const bodyHtml = role === 'ai' ? marked.parse(text) : text;
-  div.innerHTML = `<button class="msg-del" onclick="deleteMessage(event, this.parentElement)" title="删除此消息">&times;</button><div class="msg-body">${bodyHtml}</div><span class="time">${timeStr}</span>`;
+  const bodyHtml = role === 'ai' && text ? marked.parse(text) : text;
+  div.innerHTML = `<button class="msg-del" onclick="deleteMessage(event, this.parentElement)" title="删除此消息">&times;</button><div class="msg-body">${bodyHtml}</div><span class="time"></span>`;
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function addMessage(role, text) {
+  const div = addMessageRaw(role, text);
+  const now = new Date();
+  div.querySelector('.time').textContent = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
 }
 
 function deleteMessage(event, el) {
