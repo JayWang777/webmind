@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WebMind - 网页知识问答</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.8/marked.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -315,6 +316,53 @@
     border-bottom-left-radius: 4px;
   }
 
+  .msg-body { line-height: 1.7; }
+  .msg-body p { margin: 4px 0; }
+  .msg-body ul, .msg-body ol { padding-left: 20px; margin: 6px 0; }
+  .msg-body li { margin: 2px 0; }
+  .msg-body strong { color: #fff; font-weight: 600; }
+  .msg-body code {
+    background: var(--bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+    font-size: 12px;
+  }
+  .msg-body pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
+    margin: 8px 0;
+  }
+  .msg-body pre code {
+    background: none;
+    padding: 0;
+  }
+  .msg-body h1, .msg-body h2, .msg-body h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 10px 0 4px;
+    color: #fff;
+  }
+  .msg-body blockquote {
+    border-left: 3px solid var(--primary);
+    padding-left: 12px;
+    margin: 6px 0;
+    color: var(--text2);
+  }
+  .msg-body table {
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+  .msg-body th, .msg-body td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+  }
+  .msg-body th { background: var(--bg); }
+
   .message .time {
     font-size: 10px;
     opacity: 0.6;
@@ -522,10 +570,11 @@ async function askQuestion(event) {
     const data = await resp.json();
     removeTyping(typingId);
     if (data.error) { addMessage('ai', '❌ ' + data.error); return; }
-    const sourcesHtml = data.sources?.length
-      ? '<div style="margin-top:8px;font-size:10px;opacity:0.5;border-top:1px solid var(--border);padding-top:6px;">📎 ' + data.sources.map(d => escapeHtml(d.slice(0, 80)) + '...').join(' · ') + '</div>'
-      : '';
-    addMessage('ai', data.answer + sourcesHtml);
+    let answerText = data.answer;
+    if (data.sources?.length) {
+      answerText += '\n\n---\n📎 ' + data.sources.map(d => '_' + d.slice(0, 60) + '..._').join(' · ');
+    }
+    addMessage('ai', answerText);
   } catch (e) {
     removeTyping(typingId);
     addMessage('ai', '❌ 请求失败，请检查网络');
@@ -594,7 +643,9 @@ function addMessage(role, text) {
   div.setAttribute('data-msg-id', Date.now());
   const now = new Date();
   const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
-  div.innerHTML = `<button class="msg-del" onclick="deleteMessage(event, this.parentElement)" title="删除此消息">&times;</button>` + text + `<span class="time">${timeStr}</span>`;
+  // AI 消息渲染 Markdown
+  const bodyHtml = role === 'ai' ? marked.parse(text) : text;
+  div.innerHTML = `<button class="msg-del" onclick="deleteMessage(event, this.parentElement)" title="删除此消息">&times;</button><div class="msg-body">${bodyHtml}</div><span class="time">${timeStr}</span>`;
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
 }
@@ -648,14 +699,14 @@ function escapeHtml(text) {
 function saveHistory() {
   const msgs = [];
   document.querySelectorAll('#chatMessages .message').forEach(el => {
-    // 去掉删除按钮和时间戳，只保留正文
     const clone = el.cloneNode(true);
-    const btn = clone.querySelector('.msg-del');
-    if (btn) btn.remove();
-    const time = clone.querySelector('.time');
-    if (time) time.remove();
-    if (el.classList.contains('user')) msgs.push({role:'user', text: clone.textContent.trim()});
-    if (el.classList.contains('ai')) msgs.push({role:'ai', text: clone.innerHTML.trim()});
+    clone.querySelector('.msg-del')?.remove();
+    clone.querySelector('.time')?.remove();
+    const body = clone.querySelector('.msg-body');
+    if (body) {
+      if (el.classList.contains('user')) msgs.push({role:'user', text: body.textContent.trim()});
+      if (el.classList.contains('ai')) msgs.push({role:'ai', text: body.innerHTML.trim()});
+    }
   });
   localStorage.setItem('webmind_history', JSON.stringify(msgs.slice(-50)));
 }
@@ -672,7 +723,8 @@ function loadHistory() {
       const div = document.createElement('div');
       div.className = `message ${m.role}`;
       div.setAttribute('data-msg-id', Date.now() + Math.random());
-      div.innerHTML = `<button class="msg-del" onclick="deleteMessage(event, this.parentElement)" title="删除此消息">&times;</button>${m.text}<span class="time">--</span>`;
+      const bodyHtml = m.role === 'ai' ? marked.parse(m.text) : m.text;
+      div.innerHTML = `<button class="msg-del" onclick="deleteMessage(event, this.parentElement)" title="删除此消息">&times;</button><div class="msg-body">${bodyHtml}</div><span class="time">--</span>`;
       container.appendChild(div);
     });
     if (container.lastChild) container.scrollTop = container.scrollHeight;
