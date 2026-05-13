@@ -65,6 +65,10 @@ class Retriever:
         docs = results.get("documents", [[]])[0]
         return docs if docs else []
 
+    def remove_source(self, source: str):
+        """删除指定来源的所有文档"""
+        self.collection.delete(where={"source": source})
+
     def reset(self):
         """清空集合"""
         self.client.delete_collection(self.collection.name)

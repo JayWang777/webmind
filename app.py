@@ -86,6 +86,18 @@ def api_status():
     })
 
 
+@app.route("/api/delete", methods=["POST"])
+def api_delete():
+    """删除指定来源"""
+    data = request.get_json(silent=True) or {}
+    source = (data.get("source") or "").strip()
+    if not source:
+        return jsonify({"error": "请指定要删除的网页"}), 400
+    retriever = Retriever()
+    retriever.remove_source(source)
+    return jsonify({"ok": True})
+
+
 @app.route("/api/reset", methods=["POST"])
 def api_reset():
     """清空知识库"""

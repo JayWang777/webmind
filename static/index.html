@@ -158,6 +158,25 @@
     color: var(--text);
   }
 
+  .source-item .del-btn {
+    margin-left: auto;
+    width: 22px; height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: color 0.2s, background 0.2s;
+  }
+  .source-item .del-btn:hover {
+    color: var(--red);
+    background: rgba(239,68,68,0.1);
+  }
+
   .source-item .dot {
     width: 6px; height: 6px;
     border-radius: 50%;
@@ -466,6 +485,18 @@ function selectSource(source) {
   refreshStatus();
 }
 
+async function deleteSource(source) {
+  if (!confirm(`确认删除此网页？\n${source}`)) return;
+  await fetch('/api/delete', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({source}),
+  });
+  if (selectedSource === source) selectedSource = null;
+  refreshStatus();
+  toast('已删除');
+}
+
 async function refreshStatus() {
   const resp = await fetch('/api/status');
   const data = await resp.json();
@@ -482,7 +513,7 @@ async function refreshStatus() {
   } else {
     let html = `<div class="source-item all-sources${selectedSource === null ? ' active' : ''}" onclick="selectSource(null)">📖 全部网页</div>`;
     html += data.sources.map(s =>
-      `<div class="source-item${selectedSource === s ? ' active' : ''}" onclick="selectSource('${s.replace(/'/g, "\\'")}')"><span class="dot"></span>${s}</div>`
+      `<div class="source-item${selectedSource === s ? ' active' : ''}" onclick="selectSource('${s.replace(/'/g, "\\'")}')"><span class="dot"></span>${s}<button class="del-btn" onclick="event.stopPropagation();deleteSource('${s.replace(/'/g, "\\'")}')" title="删除此网页">&times;</button></div>`
     ).join('');
     list.innerHTML = html;
     dot.className = 'dot-status active';
