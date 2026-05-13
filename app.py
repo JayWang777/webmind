@@ -18,6 +18,14 @@ _history: list[tuple[str, str]] = []
 _titles: dict[str, str] = {}
 
 
+def _extract_title_from_text(text: str) -> str:
+    """从爬取的正文中提取标题（第一行"标题：xxx"）"""
+    first_line = text.split("\n")[0].strip() if text else ""
+    if first_line.startswith("标题："):
+        return first_line[3:].strip()
+    return ""
+
+
 @app.route("/")
 def index():
     """前端页面"""
@@ -48,7 +56,8 @@ def api_load():
     except Exception as e:
         return jsonify({"error": f"存入知识库失败: {e}"}), 500
 
-    title = get_title(url)
+    # 从已爬取文本中提取标题（避免二次请求）
+    title = get_title(url) or _extract_title_from_text(text)
     if title:
         _titles[url] = title
     _history = []

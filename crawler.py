@@ -80,21 +80,34 @@ def _extract_from_p_tags(soup) -> str:
 def get_title(url: str) -> str:
     """获取网页标题（不做完整爬取，仅提取标题）"""
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=10)
+        resp = requests.get(url, headers=HEADERS, timeout=15)
         resp.raise_for_status()
     except requests.RequestException:
         return ""
     resp.encoding = resp.apparent_encoding
     soup = BeautifulSoup(resp.text, "html.parser")
+
+    # 优先级 1：h1 标签
     h1 = soup.find("h1")
-    if h1:
-        title = h1.get_text(strip=True)
-        if title and len(title) > 2:
-            return title
-    # 备选：title 标签
+    if h1 and len(h1.get_text(strip=True)) > 2:
+        return h1.get_text(strip=True)
+
+    # 优先级 2：常见标题 class
+    for sel in [{"class_": "article-title"}, {"class_": "main-title"}, {"class_": "title"}]:
+        tag = soup.find(attrs=sel)
+        if tag and len(tag.get_text(strip=True)) > 2:
+            return tag.get_text(strip=True)
+
+    # 优先级 3：title 标签
     t = soup.find("title")
     if t:
-        return t.get_text(strip=True)
+        # title 标签常包含网站名，如 "文章标题_新华网"，去掉后半部分
+        raw = t.get_text(strip=True)
+        for sep in [" - ", " | ", "_", "—"]:
+            if sep in raw:
+                raw = raw.split(sep)[0]
+        return raw
+
     return ""
 
 
