@@ -146,8 +146,9 @@ def api_ask():
 
     source = (data.get("source") or "").strip() or None
     docs = retriever.query(question, source=source)
+    texts = [d["text"] for d in docs]
     try:
-        answer = ask_llm(question, docs, _history)
+        answer = ask_llm(question, texts, _history)
     except Exception as e:
         return jsonify({"error": f"API 请求失败: {e}"}), 500
 
@@ -170,16 +171,25 @@ def api_ask_stream():
 
     source = (data.get("source") or "").strip() or None
     docs = retriever.query(question, source=source)
+    texts = [d["text"] for d in docs]
 
     def generate():
         full_parts = []
         try:
-            for chunk in ask_llm_stream(question, docs, _history):
+            for chunk in ask_llm_stream(question, texts, _history):
                 full_parts.append(chunk)
                 yield f"data: {chunk}\n\n"
         except Exception as e:
             yield f"data: [ERROR]{e}\n\n"
         full_text = "".join(full_parts)
+        # 添加来源引用
+        if docs:
+            refs = []
+            for d in docs:
+                src = d.get("source", "") or ""
+                cid = d.get("chunk_id", 0)
+                refs.append(f"{src}（第{cid + 1}段）")
+            full_text += "\n\n---\n📎 参考来源：" + " · ".join(refs)
         # 后端渲染 Markdown → HTML，Base64 编码防止换行切断
         try:
             import markdown

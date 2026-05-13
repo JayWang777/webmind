@@ -51,19 +51,27 @@ class Retriever:
             ids=ids,
         )
 
-    def query(self, question: str, top_k: int = 3, source: str | None = None) -> list[str]:
+    def query(self, question: str, top_k: int = 3, source: str | None = None) -> list[dict]:
         """检索最相关的文档片段
 
         source: 可选，限定只搜索某个来源网页
+        返回: [{"text": str, "source": str, "chunk_id": int}, ...]
         """
         embedding = self._embed([question])[0]
         kwargs = {"query_embeddings": [embedding], "n_results": top_k}
         if source:
             kwargs["where"] = {"source": source}
         results = self.collection.query(**kwargs)
-        # results["documents"] 是 list[list[str]]
         docs = results.get("documents", [[]])[0]
-        return docs if docs else []
+        metas = results.get("metadatas", [[]])[0]
+        result = []
+        for i, d in enumerate(docs):
+            item = {"text": d, "source": "", "chunk_id": 0}
+            if i < len(metas) and metas[i]:
+                item["source"] = metas[i].get("source", "")
+                item["chunk_id"] = metas[i].get("chunk_id", 0)
+            result.append(item)
+        return result
 
     def remove_source(self, source: str):
         """删除指定来源的所有文档"""

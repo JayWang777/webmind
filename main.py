@@ -36,11 +36,12 @@ def cmd_ask(question: str):
 
     print("正在检索...")
     docs = retriever.query(question)
-    print(f"找到 {len(docs)} 个相关片段")
+    texts = [d["text"] for d in docs]
+    print(f"找到 {len(texts)} 个相关片段")
 
     print("正在思考...")
     try:
-        answer = ask_llm(question, docs)
+        answer = ask_llm(question, texts)
         print(f"\n回答:\n{answer}")
     except ValueError as e:
         print(f"错误: {e}")
@@ -115,10 +116,11 @@ def interactive_mode():
                 continue
             print("正在检索...")
             docs = retriever.query(cmd)
-            print(f"找到 {len(docs)} 个相关片段")
+            texts = [d["text"] for d in docs]
+            print(f"找到 {len(texts)} 个相关片段")
             print("正在思考...")
             try:
-                answer = ask_llm(cmd, docs, history)
+                answer = ask_llm(cmd, texts, history)
                 print(f"\n回答:\n{answer}")
                 history.append((cmd, answer))
             except Exception as e:
