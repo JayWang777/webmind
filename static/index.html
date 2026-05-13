@@ -260,6 +260,32 @@
     line-height: 1.65;
     white-space: pre-wrap;
     word-break: break-word;
+    position: relative;
+  }
+
+  .message .msg-del {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 18px; height: 18px;
+    line-height: 18px;
+    text-align: center;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.05);
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 11px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .message:hover .msg-del {
+    opacity: 1;
+  }
+  .message .msg-del:hover {
+    background: rgba(239,68,68,0.2);
+    color: var(--red);
   }
 
   .message.user {
@@ -549,10 +575,18 @@ function addMessage(role, text) {
   const container = document.getElementById('chatMessages');
   const div = document.createElement('div');
   div.className = `message ${role}`;
+  div.setAttribute('data-msg-id', Date.now());
   const now = new Date();
-  div.innerHTML = text + `<span class="time">${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}</span>`;
+  const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  div.innerHTML = `<button class="msg-del" onclick="deleteMessage(event, this.parentElement)" title="删除此消息">&times;</button>` + text + `<span class="time">${timeStr}</span>`;
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
+}
+
+function deleteMessage(event, el) {
+  event.stopPropagation();
+  el.remove();
+  saveHistory();
 }
 
 function addTyping() {
@@ -592,22 +626,33 @@ function escapeHtml(text) {
 function saveHistory() {
   const msgs = [];
   document.querySelectorAll('#chatMessages .message').forEach(el => {
-    if (el.classList.contains('user')) msgs.push({role:'user', text: el.textContent});
-    if (el.classList.contains('ai')) msgs.push({role:'ai', text: el.innerHTML});
+    // 去掉删除按钮和时间戳，只保留正文
+    const clone = el.cloneNode(true);
+    const btn = clone.querySelector('.msg-del');
+    if (btn) btn.remove();
+    const time = clone.querySelector('.time');
+    if (time) time.remove();
+    if (el.classList.contains('user')) msgs.push({role:'user', text: clone.textContent.trim()});
+    if (el.classList.contains('ai')) msgs.push({role:'ai', text: clone.innerHTML.trim()});
   });
-  localStorage.setItem('webmind_history', JSON.stringify(msgs.slice(-20)));
+  localStorage.setItem('webmind_history', JSON.stringify(msgs.slice(-50)));
 }
 
 function loadHistory() {
   try {
     const data = JSON.parse(localStorage.getItem('webmind_history') || '[]');
+    if (data.length === 0) return;
+    const container = document.getElementById('chatMessages');
+    // 清除默认欢迎文字
+    const welcome = container.querySelector('div:not(.message)');
+    if (welcome) welcome.remove();
     data.forEach(m => {
       const div = document.createElement('div');
       div.className = `message ${m.role}`;
-      div.innerHTML = m.text;
-      document.getElementById('chatMessages').appendChild(div);
+      div.setAttribute('data-msg-id', Date.now() + Math.random());
+      div.innerHTML = `<button class="msg-del" onclick="deleteMessage(event, this.parentElement)" title="删除此消息">&times;</button>${m.text}<span class="time">--</span>`;
+      container.appendChild(div);
     });
-    const container = document.getElementById('chatMessages');
     if (container.lastChild) container.scrollTop = container.scrollHeight;
   } catch(e) {}
 }
