@@ -1,11 +1,36 @@
-.env
+# 运行环境
+chroma_db_v2/
 chroma_db/
-titles.json
+uploads/
+
+# Python
 __pycache__/
-.pytest_cache/
-*.pyc
+*.py[cod]
+*.egg-info/
 .venv/
 venv/
+
+# 缓存
+.ruff_cache/
+.pytest_cache/
+
+# 配置
+.env
+.env.local
+
+# 代码分析
+.codegraph/
+
+# 运行时生成
+titles.json
+
+# 覆盖率
+.coverage
+
+# 可复现的生成文件（运行 scripts/generate_kb.py 重新生成）
+knowledge_base/
+
+# 构建产物
 build/
 dist/
-*.spec.bak
+*.spec

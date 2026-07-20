@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>WebMind-代码教学.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="webmind-项目代码教学文档">WebMind 项目代码教学文档</h1>
+<blockquote>
+<p>适合已掌握 Python 基础、想学习 AI 项目实战的读者。
+本文档按项目实际搭建顺序，逐文件逐行讲解代码意图。</p>
+</blockquote>
+<hr>
+<h2 id="目录">目录</h2>
+<ol>
+<li><a href="#1-crawlerpy--%E7%BD%91%E9%A1%B5%E7%88%AC%E5%8F%96%E4%B8%8E%E6%AD%A3%E6%96%87%E6%8F%90%E5%8F%96">crawler.py — 网页爬取与正文提取</a></li>
+<li><a href="#2-chunkerpy--%E6%96%87%E6%9C%AC%E5%88%86%E5%9D%97%E7%AD%96%E7%95%A5">chunker.py — 文本分块策略</a></li>
+<li><a href="#3-retrieverpy--%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8E-embedding">retriever.py — 向量数据库与 Embedding</a></li>
+<li><a href="#4-llmpy--llm-api-%E8%B0%83%E7%94%A8%E4%B8%8E%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94">llm.py — LLM API 调用与流式响应</a></li>
+<li><a href="#5-readerpy--%E5%A4%9A%E6%A0%BC%E5%BC%8F%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90">reader.py — 多格式文件解析</a></li>
+<li><a href="#6-mainpy--cli-%E5%91%BD%E4%BB%A4%E8%A1%8C%E7%95%8C%E9%9D%A2">main.py — CLI 命令行界面</a></li>
+<li><a href="#7-apppy--flask-web-%E5%90%8E%E7%AB%AF%E4%B8%8E-sse-%E6%B5%81%E5%BC%8F">app.py — Flask Web 后端与 SSE 流式</a></li>
+<li><a href="#8-staticindexhtml--%E5%89%8D%E7%AB%AF%E7%95%8C%E9%9D%A2%E4%B8%8E%E4%BA%A4%E4%BA%92%E9%80%BB%E8%BE%91">static/index.html — 前端界面与交互逻辑</a></li>
+</ol>
+<hr>
+<h2 id="1-crawlerpy--网页爬取与正文提取">1. crawler.py — 网页爬取与正文提取</h2>
+<p><strong>项目阶段：Phase 1（数据获取层）</strong></p>
+<p>这是 RAG 管线的第一步：给定一个 URL，把网页里的正文提取出来。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">import</span> requests
+<span class="hljs-keyword">from</span> bs4 <span class="hljs-keyword">import</span> BeautifulSoup
+</div></code></pre>
+<blockquote>
+<p>导入 HTTP 请求库和 HTML 解析库。<code>requests</code> 负责下载网页，<code>BeautifulSoup</code> 负责从 HTML 中提取我们需要的内容。</p>
+</blockquote>
+<pre class="hljs"><code><div>HEADERS = {
+    <span class="hljs-string">&quot;User-Agent&quot;</span>: (
+        <span class="hljs-string">&quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) &quot;</span>
+        <span class="hljs-string">&quot;AppleWebKit/537.36 (KHTML, like Gecko) &quot;</span>
+        <span class="hljs-string">&quot;Chrome/131.0.0.0 Safari/537.36&quot;</span>
+    ),
+}
+</div></code></pre>
+<blockquote>
+<p><strong>关键技巧</strong>：设置浏览器 User-Agent 头。很多网站会拒绝 Python 默认的 <code>Python-requests/x.x.x</code> 请求头，伪装成 Chrome 浏览器可以绕过基础反爬。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">crawl</span>(<span class="hljs-params">url: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;下载网页并提取正文纯文本&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">try</span>:
+        resp = requests.get(url, headers=HEADERS, timeout=<span class="hljs-number">15</span>)
+        resp.raise_for_status()
+    <span class="hljs-keyword">except</span> requests.RequestException <span class="hljs-keyword">as</span> e:
+        <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">f&quot;无法访问网页: <span class="hljs-subst">{url}</span>（<span class="hljs-subst">{e}</span>）&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p>发送 HTTP GET 请求。<code>timeout=15</code> 防止被慢网站卡死（没有 timeout 可能挂几分钟）。
+<code>raise_for_status()</code> 检查 HTTP 状态码，4xx/5xx 会抛出异常。
+捕获异常后重新包装为 <code>ValueError</code>，上层调用者只需捕捉这一种异常。</p>
+</blockquote>
+<pre class="hljs"><code><div>    resp.encoding = resp.apparent_encoding
+    soup = BeautifulSoup(resp.text, <span class="hljs-string">&quot;html.parser&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p><code>apparent_encoding</code> 是 requests 从 HTTP 响应内容中自动检测的编码。中文网站常用 UTF-8 或 GBK，手动设置避免乱码。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">for</span> tag <span class="hljs-keyword">in</span> soup([<span class="hljs-string">&quot;script&quot;</span>, <span class="hljs-string">&quot;style&quot;</span>, <span class="hljs-string">&quot;nav&quot;</span>, <span class="hljs-string">&quot;footer&quot;</span>, <span class="hljs-string">&quot;noscript&quot;</span>]):
+        tag.decompose()
+</div></code></pre>
+<blockquote>
+<p><strong>去噪声</strong>：移除不需要的 HTML 元素。<code>decompose()</code> 在 BeautifulSoup 中会彻底删除该节点及其子节点。</p>
+</blockquote>
+<pre class="hljs"><code><div>    meta_text = _extract_meta(soup)
+    main = _find_main_content(soup, url)
+    content_text = _extract_text(main)
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(content_text) &lt; <span class="hljs-number">300</span>:
+        p_text = _extract_from_p_tags(soup)
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(p_text) &gt; <span class="hljs-built_in">len</span>(content_text):
+            content_text = p_text
+</div></code></pre>
+<blockquote>
+<p><strong>关键设计</strong>：两层内容提取策略：</p>
+<ol>
+<li>先用 <code>_find_main_content</code> 找文章主体容器（通过类名、ID 匹配）</li>
+<li>如果提取内容太少（&lt; 300 字符），用 <code>_extract_from_p_tags</code> 兜底——收集所有段落标签</li>
+</ol>
+<p>这种&quot;先精确后兜底&quot;的模式在处理格式不一的网页时非常实用。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> content_text.strip():
+        <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;该网页没有可提取的正文内容&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p>空内容保护。如果网页是空白或纯 JS 渲染（例如 Vue/React 做的页面），requests 拿到的 HTML 没有正文，提前报错比后续出奇怪错误好。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_extract_text</span>(<span class="hljs-params">element</span>) -&gt; <span class="hljs-built_in">str</span>:
+    raw_text = element.get_text(separator=<span class="hljs-string">&quot;\n&quot;</span>, strip=<span class="hljs-literal">True</span>)
+    lines = raw_text.split(<span class="hljs-string">&quot;\n&quot;</span>)
+    clean_lines = []
+    <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> lines:
+        line = line.strip()
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> line:
+            <span class="hljs-keyword">if</span> clean_lines <span class="hljs-keyword">and</span> clean_lines[-<span class="hljs-number">1</span>] != <span class="hljs-string">&quot;&quot;</span>:
+                clean_lines.append(<span class="hljs-string">&quot;&quot;</span>)
+            <span class="hljs-keyword">continue</span>
+        <span class="hljs-keyword">if</span> _is_noise(line):
+            <span class="hljs-keyword">continue</span>
+        clean_lines.append(line)
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;\n&quot;</span>.join(clean_lines)
+</div></code></pre>
+<blockquote>
+<p>文本整理：合并多余空行、过滤噪声行。其中保留一个空行的逻辑比较巧妙——连续空行只保留一个，保持段落间距。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_find_main_content</span>(<span class="hljs-params">soup, url: <span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;&quot;</span></span>):
+    candidates = []
+    <span class="hljs-keyword">for</span> tag <span class="hljs-keyword">in</span> soup.find_all(<span class="hljs-string">&quot;article&quot;</span>):
+        candidates.append(tag)
+</div></code></pre>
+<blockquote>
+<p>目标：找到网页的&quot;正文区&quot;。不同网站的结构不同，这里采用<strong>多级匹配</strong>策略。</p>
+</blockquote>
+<pre class="hljs"><code><div>    content_selectors = [
+        {<span class="hljs-string">&quot;id&quot;</span>: <span class="hljs-string">&quot;artibody&quot;</span>},
+        {<span class="hljs-string">&quot;class_&quot;</span>: <span class="hljs-string">&quot;article-body&quot;</span>},
+        {<span class="hljs-string">&quot;id&quot;</span>: <span class="hljs-string">&quot;sohu_content&quot;</span>},
+        <span class="hljs-comment"># ... 更多新闻网站的 CSS 类名 ...</span>
+    ]
+    <span class="hljs-keyword">for</span> sel <span class="hljs-keyword">in</span> content_selectors:
+        <span class="hljs-keyword">for</span> tag <span class="hljs-keyword">in</span> soup.find_all(attrs=sel):
+            text_len = <span class="hljs-built_in">len</span>(tag.get_text(strip=<span class="hljs-literal">True</span>))
+            <span class="hljs-keyword">if</span> text_len &gt; <span class="hljs-number">200</span>:
+                candidates.append(tag)
+</div></code></pre>
+<blockquote>
+<p>遍历各种常见文章容器的类名/ID。找到多个候选后，返回<strong>文本最长的那个</strong>——文章正文通常比页脚、侧边栏长。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_is_noise</span>(<span class="hljs-params">line: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">bool</span>:
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(line) &lt; <span class="hljs-number">4</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span>
+    noise_keywords = [
+        <span class="hljs-string">&quot;Copyright&quot;</span>, <span class="hljs-string">&quot;版权&quot;</span>, <span class="hljs-string">&quot;All Rights&quot;</span>,
+        <span class="hljs-string">&quot;分享到&quot;</span>, <span class="hljs-string">&quot;收藏&quot;</span>, <span class="hljs-string">&quot;点赞&quot;</span>,
+        <span class="hljs-string">&quot;var &quot;</span>, <span class="hljs-string">&quot;function(&quot;</span>, <span class="hljs-string">&quot;window.&quot;</span>,
+    ]
+    <span class="hljs-keyword">for</span> kw <span class="hljs-keyword">in</span> noise_keywords:
+        <span class="hljs-keyword">if</span> kw <span class="hljs-keyword">in</span> line:
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span>
+    letters = <span class="hljs-built_in">sum</span>(<span class="hljs-number">1</span> <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> line <span class="hljs-keyword">if</span> c.isalpha() <span class="hljs-keyword">or</span> <span class="hljs-built_in">ord</span>(c) &gt; <span class="hljs-number">127</span>)
+    <span class="hljs-keyword">if</span> letters &lt; <span class="hljs-number">2</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">False</span>
+</div></code></pre>
+<blockquote>
+<p>噪声过滤的<strong>多层防线</strong>：</p>
+<ol>
+<li>太短的行（&lt; 4 字符）</li>
+<li>包含&quot;分享到&quot;、&quot;Copyright&quot; 等关键词的行</li>
+<li>实际字母/汉字少于 2 个的行（如纯标点符号）</li>
+<li>行首是 JavaScript 代码片段</li>
+</ol>
+</blockquote>
+<p><strong>模式总结</strong>：crawler.py 体现了&quot;防御式编程&quot;思想——多层兜底、容错优先，因为网络内容是不确定的。</p>
+<p><strong>上手示例</strong>：</p>
+<pre class="hljs"><code><div><span class="hljs-comment"># 想自己试一试？</span>
+<span class="hljs-keyword">from</span> crawler <span class="hljs-keyword">import</span> crawl
+text = crawl(<span class="hljs-string">&quot;https://example.com/article&quot;</span>)
+<span class="hljs-built_in">print</span>(text[:<span class="hljs-number">500</span>])  <span class="hljs-comment"># 只看前 500 字符</span>
+</div></code></pre>
+<hr>
+<h2 id="2-chunkerpy--文本分块策略">2. chunker.py — 文本分块策略</h2>
+<p><strong>项目阶段：Phase 2（数据处理层）</strong></p>
+<p>把长的正文切成短片段，这是 RAG（检索增强生成）的关键步骤——LLM 有上下文窗口限制，不能一次输入整本书。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">chunk</span>(<span class="hljs-params">
+    text: <span class="hljs-built_in">str</span>,
+    source_url: <span class="hljs-built_in">str</span>,
+    chunk_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">500</span>,
+    overlap: <span class="hljs-built_in">int</span> = <span class="hljs-number">50</span>,
+</span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">dict</span>]:
+</div></code></pre>
+<blockquote>
+<p>默认 <code>chunk_size=500</code>（半千字左右），<code>overlap=50</code>（保留重叠）。</p>
+<p><strong>为什么需要重叠</strong>：如果一句话刚好在切分点断裂，下一块的开头会丢失前半句话的语境。重叠部分让上下文连贯。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> text.strip():
+        <span class="hljs-keyword">return</span> []
+</div></code></pre>
+<blockquote>
+<p>空文本保护。</p>
+</blockquote>
+<pre class="hljs"><code><div>    paragraphs = [p.strip() <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> text.split(<span class="hljs-string">&quot;\n\n&quot;</span>) <span class="hljs-keyword">if</span> p.strip()]
+</div></code></pre>
+<blockquote>
+<p>按双换行（段落）分割。段落是最自然的语义单元，比按字符硬切好得多。</p>
+</blockquote>
+<pre class="hljs"><code><div>    chunks = []
+    current_chunk = <span class="hljs-string">&quot;&quot;</span>
+    chunk_id = <span class="hljs-number">0</span>
+
+    <span class="hljs-keyword">for</span> para <span class="hljs-keyword">in</span> paragraphs:
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> current_chunk:
+            current_chunk = para
+        <span class="hljs-keyword">elif</span> <span class="hljs-built_in">len</span>(current_chunk) + <span class="hljs-built_in">len</span>(para) &lt; chunk_size:
+            current_chunk += <span class="hljs-string">&quot;\n\n&quot;</span> + para
+        <span class="hljs-keyword">else</span>:
+            chunks.append(_make_chunk(current_chunk, source_url, chunk_id))
+            chunk_id += <span class="hljs-number">1</span>
+            <span class="hljs-keyword">if</span> overlap &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> <span class="hljs-built_in">len</span>(current_chunk) &gt; overlap:
+                current_chunk = current_chunk[-overlap:] + <span class="hljs-string">&quot;\n\n&quot;</span> + para
+            <span class="hljs-keyword">else</span>:
+                current_chunk = para
+</div></code></pre>
+<blockquote>
+<p><strong>分块算法</strong>：逐段累积，累积到接近 <code>chunk_size</code> 时截断并保存为新块。然后从上一块末尾截取 <code>overlap</code> 字符作为下一块的开始（搭桥）。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">if</span> current_chunk:
+        chunks.append(_make_chunk(current_chunk, source_url, chunk_id))
+
+    <span class="hljs-keyword">return</span> chunks
+</div></code></pre>
+<blockquote>
+<p>不要忘记最后一块。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_make_chunk</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span>, source: <span class="hljs-built_in">str</span>, chunk_id: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">dict</span>:
+    <span class="hljs-keyword">return</span> {
+        <span class="hljs-string">&quot;text&quot;</span>: text,
+        <span class="hljs-string">&quot;metadata&quot;</span>: {
+            <span class="hljs-string">&quot;source&quot;</span>: source,
+            <span class="hljs-string">&quot;chunk_id&quot;</span>: chunk_id,
+        },
+    }
+</div></code></pre>
+<blockquote>
+<p>每个块附带元数据（来源 URL、块编号），后续检索时可以追溯到原文。</p>
+</blockquote>
+<p><strong>模式总结</strong>：段落感知分割比固定字符切割更尊重文本结构。overlap 机制是 RAG 中的经典设计。</p>
+<p><strong>上手示例</strong>：</p>
+<pre class="hljs"><code><div>text = <span class="hljs-string">&quot;第一段内容。\n\n第二段内容。\n\n第三段内容。&quot;</span>
+chunks = chunk(text, <span class="hljs-string">&quot;https://example.com&quot;</span>, chunk_size=<span class="hljs-number">20</span>, overlap=<span class="hljs-number">5</span>)
+<span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> chunks:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  [<span class="hljs-subst">{c[<span class="hljs-string">&#x27;metadata&#x27;</span>][<span class="hljs-string">&#x27;chunk_id&#x27;</span>]}</span>] <span class="hljs-subst">{c[<span class="hljs-string">&#x27;text&#x27;</span>][:<span class="hljs-number">30</span>]}</span>...&quot;</span>)
+</div></code></pre>
+<hr>
+<h2 id="3-retrieverpy--向量数据库与-embedding">3. retriever.py — 向量数据库与 Embedding</h2>
+<p><strong>项目阶段：Phase 2~3（数据处理 + 检索层）</strong></p>
+<p>这是 RAG 管线的核心：将文本转为向量存入数据库，提问时把问题也转成向量，在库中找最相似的文本片段。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">import</span> chromadb
+
+os.environ[<span class="hljs-string">&quot;HF_ENDPOINT&quot;</span>] = <span class="hljs-string">&quot;https://hf-mirror.com&quot;</span>
+
+<span class="hljs-keyword">from</span> sentence_transformers <span class="hljs-keyword">import</span> SentenceTransformer
+</div></code></pre>
+<blockquote>
+<p><code>chromadb</code> 是轻量级向量数据库，无需单独部署（纯 Python）。
+<code>sentence-transformers</code> 提供本地 Embedding 模型。</p>
+<p>设置 <code>HF_ENDPOINT</code> 为国内镜像，因为 huggingface.co 在国内被屏蔽。</p>
+</blockquote>
+<pre class="hljs"><code><div>CHROMA_DIR = os.path.join(os.path.dirname(__file__), <span class="hljs-string">&quot;chroma_db&quot;</span>)
+EMBEDDER = <span class="hljs-literal">None</span>  <span class="hljs-comment"># 延迟加载模型</span>
+</div></code></pre>
+<blockquote>
+<p>数据库文件存在项目目录下的 <code>chroma_db/</code> 中。
+<code>EMBEDDER</code> 初始为 <code>None</code>，用到时才加载（<strong>懒加载模式 Lazy Loading</strong>），避免启动时等待。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_get_embedder</span>():
+    <span class="hljs-keyword">global</span> EMBEDDER
+    <span class="hljs-keyword">if</span> EMBEDDER <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;正在下载 embedding 模型（BAAI/bge-small-zh-v1.5，约 30MB）...&quot;</span>)
+        EMBEDDER = SentenceTransformer(<span class="hljs-string">&quot;BAAI/bge-small-zh-v1.5&quot;</span>)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;模型加载完成！&quot;</span>)
+    <span class="hljs-keyword">return</span> EMBEDDER
+</div></code></pre>
+<blockquote>
+<p><strong>单例模式</strong>：模型只在第一次调用时下载加载，之后复用同一个实例。</p>
+<p><code>bge-small-zh-v1.5</code> 是 BAAI（北京智源研究院）的中文 Embedding 小模型，30MB 左右。
+将文本转成 512 维向量。&quot;small&quot; 意味着速度快、资源占用低，适合本地运行。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">class</span> <span class="hljs-title class_">Retriever</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, collection_name: <span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;webmind&quot;</span></span>):
+        <span class="hljs-variable language_">self</span>.client = chromadb.PersistentClient(path=CHROMA_DIR)
+        <span class="hljs-variable language_">self</span>.collection = <span class="hljs-variable language_">self</span>.client.get_or_create_collection(
+            name=collection_name,
+            metadata={<span class="hljs-string">&quot;hnsw:space&quot;</span>: <span class="hljs-string">&quot;cosine&quot;</span>},
+        )
+</div></code></pre>
+<blockquote>
+<p><code>PersistentClient</code> 数据自动保存到硬盘，程序重启不丢失。
+<code>hnsw:space: &quot;cosine&quot;</code> 使用<strong>余弦相似度</strong>衡量向量之间的相似程度。</p>
+<table>
+<thead>
+<tr>
+<th>距离算法</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cosine</td>
+<td>文本语义搜索（最常用）</td>
+</tr>
+<tr>
+<td>l2</td>
+<td>数值特征匹配</td>
+</tr>
+<tr>
+<td>ip</td>
+<td>内积，某些推荐场景</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">_embed</span>(<span class="hljs-params">self, texts: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>]</span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">list</span>[<span class="hljs-built_in">float</span>]]:
+        model = _get_embedder()
+        embeddings = model.encode(texts, normalize_embeddings=<span class="hljs-literal">True</span>)
+        <span class="hljs-keyword">return</span> embeddings.tolist()
+</div></code></pre>
+<blockquote>
+<p><code>normalize_embeddings=True</code> 将向量归一化为单位长度，配合 cosine 相似度使用。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">add_documents</span>(<span class="hljs-params">self, chunks: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">dict</span>]</span>):
+        texts = [c[<span class="hljs-string">&quot;text&quot;</span>] <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> chunks]
+        metadatas = [c[<span class="hljs-string">&quot;metadata&quot;</span>] <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> chunks]
+        <span class="hljs-keyword">import</span> time
+        ids = [<span class="hljs-string">f&quot;<span class="hljs-subst">{m[<span class="hljs-string">&#x27;source&#x27;</span>]}</span>_<span class="hljs-subst">{m[<span class="hljs-string">&#x27;chunk_id&#x27;</span>]}</span>_<span class="hljs-subst">{time.time_ns()}</span>&quot;</span> <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> metadatas]
+
+        embeddings = <span class="hljs-variable language_">self</span>._embed(texts)
+        <span class="hljs-variable language_">self</span>.collection.add(
+            documents=texts,
+            embeddings=embeddings,
+            metadatas=metadatas,
+            ids=ids,
+        )
+</div></code></pre>
+<blockquote>
+<p><strong>注意</strong>：我们手动计算了 embedding 再传给 ChromaDB，而不是让它自动处理。
+好处是控制权在自己手里（可以用不同模型、分批处理等）。</p>
+<p>ID 用 <code>source + chunk_id + 时间戳</code> 确保唯一。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">query</span>(<span class="hljs-params">self, question: <span class="hljs-built_in">str</span>, top_k: <span class="hljs-built_in">int</span> = <span class="hljs-number">3</span>, source: <span class="hljs-built_in">str</span> | <span class="hljs-literal">None</span> = <span class="hljs-literal">None</span></span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">dict</span>]:
+        embedding = <span class="hljs-variable language_">self</span>._embed([question])[<span class="hljs-number">0</span>]
+        kwargs = {<span class="hljs-string">&quot;query_embeddings&quot;</span>: [embedding], <span class="hljs-string">&quot;n_results&quot;</span>: top_k}
+        <span class="hljs-keyword">if</span> source:
+            kwargs[<span class="hljs-string">&quot;where&quot;</span>] = {<span class="hljs-string">&quot;source&quot;</span>: source}
+        results = <span class="hljs-variable language_">self</span>.collection.query(**kwargs)
+</div></code></pre>
+<blockquote>
+<p><strong>核心检索逻辑</strong>：</p>
+<ol>
+<li>把用户的问题转为向量</li>
+<li>在库中找 top_k 个最相似的文本片段</li>
+<li>可选 <code>source</code> 过滤（&quot;聚焦模式&quot;）</li>
+</ol>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">remove_source</span>(<span class="hljs-params">self, source: <span class="hljs-built_in">str</span></span>):
+        <span class="hljs-variable language_">self</span>.collection.delete(where={<span class="hljs-string">&quot;source&quot;</span>: source})
+</div></code></pre>
+<blockquote>
+<p>通过元数据中的 source 字段删除指定网站的所有文档。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">reset</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-variable language_">self</span>.client.delete_collection(<span class="hljs-variable language_">self</span>.collection.name)
+        <span class="hljs-variable language_">self</span>.collection = <span class="hljs-variable language_">self</span>.client.get_or_create_collection(...)
+</div></code></pre>
+<blockquote>
+<p>清空知识库。先删集合再重建，比逐条删除快得多。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">get_sources</span>(<span class="hljs-params">self</span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>]:
+        results = <span class="hljs-variable language_">self</span>.collection.get()
+        sources = <span class="hljs-built_in">set</span>()
+        <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> results.get(<span class="hljs-string">&quot;metadatas&quot;</span>, []):
+            <span class="hljs-keyword">if</span> m <span class="hljs-keyword">and</span> <span class="hljs-string">&quot;source&quot;</span> <span class="hljs-keyword">in</span> m:
+                sources.add(m[<span class="hljs-string">&quot;source&quot;</span>])
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">sorted</span>(sources)
+</div></code></pre>
+<blockquote>
+<p>用集合去重，返回所有已加载的来源。</p>
+</blockquote>
+<p><strong>模式总结</strong>：这是一个经典的向量数据库包装器（Wrapper），封装了 CRUD 操作。<code>_embed</code> 作为内部方法隔离了 embedding 实现细节，上层（main.py / app.py）只调用 <code>add_documents</code> / <code>query</code>，不需要知道向量是怎么算的。</p>
+<p><strong>上手示例</strong>：</p>
+<pre class="hljs"><code><div>retriever = Retriever()
+retriever.add_documents([
+    {<span class="hljs-string">&quot;text&quot;</span>: <span class="hljs-string">&quot;Python 是一种编程语言&quot;</span>, <span class="hljs-string">&quot;metadata&quot;</span>: {<span class="hljs-string">&quot;source&quot;</span>: <span class="hljs-string">&quot;wiki&quot;</span>, <span class="hljs-string">&quot;chunk_id&quot;</span>: <span class="hljs-number">0</span>}},
+    {<span class="hljs-string">&quot;text&quot;</span>: <span class="hljs-string">&quot;Java 也是一种编程语言&quot;</span>, <span class="hljs-string">&quot;metadata&quot;</span>: {<span class="hljs-string">&quot;source&quot;</span>: <span class="hljs-string">&quot;wiki&quot;</span>, <span class="hljs-string">&quot;chunk_id&quot;</span>: <span class="hljs-number">1</span>}},
+])
+results = retriever.query(<span class="hljs-string">&quot;Python 是什么&quot;</span>)
+<span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> results:
+    <span class="hljs-built_in">print</span>(r[<span class="hljs-string">&quot;text&quot;</span>])
+</div></code></pre>
+<hr>
+<h2 id="4-llmpy--llm-api-调用与流式响应">4. llm.py — LLM API 调用与流式响应</h2>
+<p><strong>项目阶段：Phase 3（推理层）</strong></p>
+<p>将检索到的相关文档片段 + 用户问题发给 DeepSeek API，让 AI 基于文档回答问题。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">import</span> requests
+<span class="hljs-keyword">from</span> dotenv <span class="hljs-keyword">import</span> load_dotenv
+
+load_dotenv()
+
+DEEPSEEK_API_KEY = os.getenv(<span class="hljs-string">&quot;DEEPSEEK_API_KEY&quot;</span>)
+DEEPSEEK_BASE_URL = os.getenv(<span class="hljs-string">&quot;DEEPSEEK_BASE_URL&quot;</span>, <span class="hljs-string">&quot;https://api.deepseek.com&quot;</span>)
+MODEL = os.getenv(<span class="hljs-string">&quot;DEEPSEEK_MODEL&quot;</span>, <span class="hljs-string">&quot;deepseek-chat&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p>通过 <code>.env</code> 文件加载 API Key 和配置。<code>.env</code> 不提交到 Git，防止密钥泄露。
+提供默认值使得不配 <code>DEEPSEEK_BASE_URL</code> 时自动使用官方地址。</p>
+<p><code>deepseek-chat</code> 是 DeepSeek V4 的模型名（旧版叫 deepseek-call）。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_build_messages</span>(<span class="hljs-params">question: <span class="hljs-built_in">str</span>, context: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>], history=<span class="hljs-literal">None</span></span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">dict</span>]:
+    context_text = <span class="hljs-string">&quot;\n\n---\n\n&quot;</span>.join(context) <span class="hljs-keyword">if</span> context <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;无相关内容&quot;</span>
+
+    messages = [
+        {
+            <span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;system&quot;</span>,
+            <span class="hljs-string">&quot;content&quot;</span>: (
+                <span class="hljs-string">&quot;你是 WebMind，一个专业的文档分析助手。\n\n&quot;</span>
+                <span class="hljs-string">&quot;【强制格式规范】\n&quot;</span>
+                <span class="hljs-string">&quot;你的每次回答必须使用 Markdown 结构化输出……\n&quot;</span>
+                <span class="hljs-string">&quot;1. **分段标题**：用 ## 或 ### 将回答分为多个小节\n&quot;</span>
+                <span class="hljs-string">&quot;2. **粗体强调**：关键结论用 **粗体** 标出\n&quot;</span>
+                <span class="hljs-string">&quot;3. **列表或表格**：多条信息用列表呈现\n&quot;</span>
+                <span class="hljs-comment"># ……（完整 system prompt）</span>
+            ),
+        },
+    ]
+</div></code></pre>
+<blockquote>
+<p><strong>Prompt 工程的关键</strong>：这是整个 AI 交互最重要的部分。</p>
+<p><code>system</code> 角色设定 AI 的身份和行为规范。这里我们：</p>
+<ul>
+<li>告诉它身份（&quot;WebMind，专业的文档分析助手&quot;）</li>
+<li>强制 Markdown 格式输出</li>
+<li>规定回答结构（先摘录事实，再分析，最后总结）</li>
+<li>要求不确定时说不确定（&quot;资料中未找到相关信息&quot;）</li>
+</ul>
+<p>好的 system prompt 让 AI 输出稳定、格式规范。</p>
+</blockquote>
+<pre class="hljs"><code><div>    messages.append({<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">f&quot;以下是需要参考的文档内容：\n\n<span class="hljs-subst">{context_text}</span>&quot;</span>})
+    messages.append({<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;assistant&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;好的，我已经阅读了文档内容，请提问。&quot;</span>})
+</div></code></pre>
+<blockquote>
+<p><strong>预填充技巧</strong>：先假装 AI 已读文档。这有两个作用：</p>
+<ol>
+<li>让 AI 知道&quot;下面这些是参考材料&quot;</li>
+<li>让 AI 确认已读完，下一轮才会真正分析</li>
+</ol>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">if</span> history:
+        <span class="hljs-keyword">for</span> q, a <span class="hljs-keyword">in</span> history[-<span class="hljs-number">5</span>:]:
+            messages.append({<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: q})
+            messages.append({<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;assistant&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: a})
+</div></code></pre>
+<blockquote>
+<p>加上最近 5 轮对话历史，让 AI 理解上下文。太长会吃掉 token 配额。</p>
+</blockquote>
+<pre class="hljs"><code><div>    messages.append({<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: question})
+    <span class="hljs-keyword">return</span> messages
+</div></code></pre>
+<blockquote>
+<p>最后追加用户当前问题。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">ask_llm</span>(<span class="hljs-params">question: <span class="hljs-built_in">str</span>, context: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>], history=<span class="hljs-literal">None</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> DEEPSEEK_API_KEY:
+        <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;请在 .env 文件中配置 DEEPSEEK_API_KEY&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p>防御检查：没配 Key 时报明确的错误信息，比等 API 返回 401 友好得多。</p>
+</blockquote>
+<pre class="hljs"><code><div>    resp = requests.post(
+        <span class="hljs-string">f&quot;<span class="hljs-subst">{DEEPSEEK_BASE_URL}</span>/v1/chat/completions&quot;</span>,
+        headers={
+            <span class="hljs-string">&quot;Authorization&quot;</span>: <span class="hljs-string">f&quot;Bearer <span class="hljs-subst">{DEEPSEEK_API_KEY}</span>&quot;</span>,
+            <span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span>,
+        },
+        json={
+            <span class="hljs-string">&quot;model&quot;</span>: MODEL,
+            <span class="hljs-string">&quot;messages&quot;</span>: messages,
+            <span class="hljs-string">&quot;temperature&quot;</span>: <span class="hljs-number">0.3</span>,    <span class="hljs-comment"># ← 低温度，回答更确定</span>
+            <span class="hljs-string">&quot;max_tokens&quot;</span>: <span class="hljs-number">4096</span>,    <span class="hljs-comment"># ← 最大输出长度</span>
+            <span class="hljs-string">&quot;stream&quot;</span>: <span class="hljs-literal">False</span>,
+        },
+        timeout=<span class="hljs-number">60</span>,
+    )
+    resp.raise_for_status()
+    <span class="hljs-keyword">return</span> resp.json()[<span class="hljs-string">&quot;choices&quot;</span>][<span class="hljs-number">0</span>][<span class="hljs-string">&quot;message&quot;</span>][<span class="hljs-string">&quot;content&quot;</span>]
+</div></code></pre>
+<blockquote>
+<p><strong>关键参数</strong>：</p>
+<ul>
+<li><code>temperature: 0.3</code>: 低温度使回答更确定、更&quot;照搬原文&quot;，适合问答场景。如果想让 AI 更创意（写故事等），调到 0.7~0.9。</li>
+<li><code>max_tokens: 4096</code>: 回答最大长度，差不多 3000 汉字。</li>
+<li><code>stream: False</code>: 非流式，等全部内容返回。</li>
+</ul>
+<p>响应格式：<code>resp.json()[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;]</code> 是 OpenAI 兼容 API 的标准结构。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">ask_llm_stream</span>(<span class="hljs-params">question: <span class="hljs-built_in">str</span>, context: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>], history=<span class="hljs-literal">None</span></span>):
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> DEEPSEEK_API_KEY:
+        <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;请在 .env 文件中配置 DEEPSEEK_API_KEY&quot;</span>)
+
+    messages = _build_messages(question, context, history)
+
+    resp = requests.post(
+        <span class="hljs-string">f&quot;<span class="hljs-subst">{DEEPSEEK_BASE_URL}</span>/v1/chat/completions&quot;</span>,
+        headers={...},
+        json={
+            <span class="hljs-string">&quot;model&quot;</span>: MODEL,
+            <span class="hljs-string">&quot;messages&quot;</span>: messages,
+            <span class="hljs-string">&quot;temperature&quot;</span>: <span class="hljs-number">0.3</span>,
+            <span class="hljs-string">&quot;max_tokens&quot;</span>: <span class="hljs-number">4096</span>,
+            <span class="hljs-string">&quot;stream&quot;</span>: <span class="hljs-literal">True</span>,      <span class="hljs-comment"># ← 关键区别：开启流式</span>
+        },
+        timeout=<span class="hljs-number">120</span>,             <span class="hljs-comment"># ← 流式超时更长（120 秒）</span>
+        stream=<span class="hljs-literal">True</span>,
+    )
+    resp.raise_for_status()
+</div></code></pre>
+<blockquote>
+<p>流式模式的区别：</p>
+<ul>
+<li><code>stream: True</code> 让 API 逐字返回（类似打字机效果）</li>
+<li><code>timeout=120</code> 因为流式可能持续更久</li>
+<li>返回值从字符串变成了生成器（yield）</li>
+</ul>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> resp.iter_lines():
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> line:
+            <span class="hljs-keyword">continue</span>
+        line = line.decode(<span class="hljs-string">&quot;utf-8&quot;</span>)
+        <span class="hljs-keyword">if</span> line.startswith(<span class="hljs-string">&quot;data: &quot;</span>):
+            data_str = line[<span class="hljs-number">6</span>:]
+            <span class="hljs-keyword">if</span> data_str.strip() == <span class="hljs-string">&quot;[DONE]&quot;</span>:
+                <span class="hljs-keyword">break</span>
+            <span class="hljs-keyword">try</span>:
+                chunk = json.loads(data_str)
+                delta = chunk.get(<span class="hljs-string">&quot;choices&quot;</span>, [{}])[<span class="hljs-number">0</span>].get(<span class="hljs-string">&quot;delta&quot;</span>, {})
+                content = delta.get(<span class="hljs-string">&quot;content&quot;</span>, <span class="hljs-string">&quot;&quot;</span>)
+                <span class="hljs-keyword">if</span> content:
+                    <span class="hljs-keyword">yield</span> content
+            <span class="hljs-keyword">except</span> json.JSONDecodeError:
+                <span class="hljs-keyword">continue</span>
+</div></code></pre>
+<blockquote>
+<p><strong>SSE（Server-Sent Events）解析</strong>：
+每行以 <code>data: </code> 开头，后面是 JSON 数据。
+<code>[DONE]</code> 是结束标记。
+<code>delta.content</code> 就是本次返回的文字片段。</p>
+<p><code>yield</code> 让这个函数成为<strong>生成器（Generator）</strong>，每拿到一小块就吐出去，不等待全部完成。</p>
+</blockquote>
+<p><strong>模式总结</strong>：这是 AI 项目的标准 API 调用模式——system prompt + 文档上下文 + 历史对话 + 用户问题。流式/非流式两种模式可以在前端决定用哪种。</p>
+<p><strong>上手示例</strong>：</p>
+<pre class="hljs"><code><div><span class="hljs-comment"># 非流式</span>
+answer = ask_llm(<span class="hljs-string">&quot;文章说了什么？&quot;</span>, [<span class="hljs-string">&quot;文章讨论了AI技术的发展...&quot;</span>])
+<span class="hljs-built_in">print</span>(answer)
+
+<span class="hljs-comment"># 流式</span>
+<span class="hljs-keyword">for</span> chunk <span class="hljs-keyword">in</span> ask_llm_stream(<span class="hljs-string">&quot;文章说了什么？&quot;</span>, [<span class="hljs-string">&quot;文章讨论了AI技术的发展...&quot;</span>]):
+    <span class="hljs-built_in">print</span>(chunk, end=<span class="hljs-string">&quot;&quot;</span>, flush=<span class="hljs-literal">True</span>)
+</div></code></pre>
+<hr>
+<h2 id="5-readerpy--多格式文件解析">5. reader.py — 多格式文件解析</h2>
+<p><strong>项目阶段：Phase 1（数据获取层）</strong></p>
+<p>支持用户上传 PDF、TXT、Markdown 文件，把它们变成纯文本进入 RAG 管线。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">read_file</span>(<span class="hljs-params">filepath: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    path = Path(filepath)
+    suffix = path.suffix.lower()
+
+    <span class="hljs-keyword">if</span> suffix == <span class="hljs-string">&quot;.pdf&quot;</span>:
+        <span class="hljs-keyword">return</span> _read_pdf(filepath)
+    <span class="hljs-keyword">elif</span> suffix <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;.txt&quot;</span>, <span class="hljs-string">&quot;.md&quot;</span>, <span class="hljs-string">&quot;.markdown&quot;</span>):
+        <span class="hljs-keyword">return</span> _read_text(filepath)
+    <span class="hljs-keyword">else</span>:
+        <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">f&quot;不支持的文件格式: <span class="hljs-subst">{suffix}</span>&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p>用 <code>pathlib.Path.suffix</code> 判断文件后缀，路由到不同的解析函数。
+这是<strong>策略模式</strong>的简单实现——根据后缀选择处理方式。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_read_pdf</span>(<span class="hljs-params">filepath: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-keyword">import</span> pdfplumber
+
+    parts = []
+    <span class="hljs-keyword">with</span> pdfplumber.<span class="hljs-built_in">open</span>(filepath) <span class="hljs-keyword">as</span> pdf:
+        <span class="hljs-keyword">for</span> i, page <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(pdf.pages, <span class="hljs-number">1</span>):
+            page_parts = []
+
+            text = page.extract_text()
+            <span class="hljs-keyword">if</span> text:
+                page_parts.append(text)
+
+            tables = page.extract_tables()
+            <span class="hljs-keyword">if</span> tables:
+                <span class="hljs-keyword">for</span> table <span class="hljs-keyword">in</span> tables:
+                    <span class="hljs-keyword">if</span> table <span class="hljs-keyword">and</span> <span class="hljs-built_in">len</span>(table) &gt; <span class="hljs-number">0</span>:
+                        md = _table_to_markdown(table)
+                        <span class="hljs-keyword">if</span> md:
+                            page_parts.append(md)
+
+            <span class="hljs-keyword">if</span> page_parts:
+                parts.append(<span class="hljs-string">f&quot;第<span class="hljs-subst">{i}</span>页\n\n&quot;</span> + <span class="hljs-string">&quot;\n\n&quot;</span>.join(page_parts))
+</div></code></pre>
+<blockquote>
+<p><strong>PDF 解析的难点</strong>：PDF 不是&quot;文本文件&quot;，而是排版文件。</p>
+<ul>
+<li><code>extract_text()</code> 提取段落文本</li>
+<li><code>extract_tables()</code> 提取表格</li>
+<li>每页标注 &quot;第 X 页&quot;，后续引用时能知道信息在哪一页</li>
+</ul>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_table_to_markdown</span>(<span class="hljs-params">table: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span> | <span class="hljs-literal">None</span>]]</span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> table:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>
+    rows = [[<span class="hljs-built_in">str</span>(c) <span class="hljs-keyword">if</span> c <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;&quot;</span> <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> row] <span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> table]
+    rows = [r <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> rows <span class="hljs-keyword">if</span> <span class="hljs-built_in">any</span>(c.strip() <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> r)]
+</div></code></pre>
+<blockquote>
+<p>表格转 Markdown：清理 None，去全空行。</p>
+</blockquote>
+<pre class="hljs"><code><div>    header = rows[<span class="hljs-number">0</span>]
+    lines = [<span class="hljs-string">&quot;| &quot;</span> + <span class="hljs-string">&quot; | &quot;</span>.join(header) + <span class="hljs-string">&quot; |&quot;</span>]
+    lines.append(<span class="hljs-string">&quot;| &quot;</span> + <span class="hljs-string">&quot; | &quot;</span>.join([<span class="hljs-string">&quot;---&quot;</span>] * <span class="hljs-built_in">len</span>(header)) + <span class="hljs-string">&quot; |&quot;</span>)
+    <span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> rows[<span class="hljs-number">1</span>:]:
+        <span class="hljs-keyword">while</span> <span class="hljs-built_in">len</span>(row) &lt; <span class="hljs-built_in">len</span>(header):
+            row.append(<span class="hljs-string">&quot;&quot;</span>)
+        lines.append(<span class="hljs-string">&quot;| &quot;</span> + <span class="hljs-string">&quot; | &quot;</span>.join(row[:<span class="hljs-built_in">len</span>(header)]) + <span class="hljs-string">&quot; |&quot;</span>)
+
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;\n&quot;</span>.join(lines)
+</div></code></pre>
+<blockquote>
+<p>Markdown 表格格式：第一行表头，第二行对齐标记 <code>|---|</code>, 之后是数据行。
+每行用 <code>|</code> 分隔列，<code>---</code> 表示该列对齐方式。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_read_text</span>(<span class="hljs-params">filepath: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-keyword">for</span> enc <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;utf-8&quot;</span>, <span class="hljs-string">&quot;gbk&quot;</span>, <span class="hljs-string">&quot;gb2312&quot;</span>, <span class="hljs-string">&quot;gb18030&quot;</span>, <span class="hljs-string">&quot;latin-1&quot;</span>]:
+        <span class="hljs-keyword">try</span>:
+            <span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(filepath, <span class="hljs-string">&quot;r&quot;</span>, encoding=enc) <span class="hljs-keyword">as</span> f:
+                text = f.read()
+            <span class="hljs-keyword">if</span> text.strip():
+                <span class="hljs-keyword">return</span> text
+        <span class="hljs-keyword">except</span> (UnicodeDecodeError, UnicodeError):
+            <span class="hljs-keyword">continue</span>
+    <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;文件中没有可读取的文本内容或编码不支持&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p><strong>多编码探测</strong>：UTF-8 是首选，但国内很多文本文件是 GBK 编码的。
+按顺序尝试常见的中文编码，直到能成功读取为止。
+<code>latin-1</code> 作为最后的&quot;万能编码&quot;兜底（任何字节都能解码，但结果可能乱码）。</p>
+</blockquote>
+<p><strong>模式总结</strong>：适配器模式——把不同格式统一转为纯文本，后续管线不需要关心原始格式。</p>
+<p><strong>上手示例</strong>：</p>
+<pre class="hljs"><code><div>text = read_file(<span class="hljs-string">&quot;report.pdf&quot;</span>)
+<span class="hljs-built_in">print</span>(text[:<span class="hljs-number">500</span>])
+</div></code></pre>
+<hr>
+<h2 id="6-mainpy--cli-命令行界面">6. main.py — CLI 命令行界面</h2>
+<p><strong>项目阶段：Phase 4（交互层）</strong></p>
+<p>命令行模式：加载网页、提问、查看状态。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">import</span> argparse
+<span class="hljs-keyword">from</span> crawler <span class="hljs-keyword">import</span> crawl
+<span class="hljs-keyword">from</span> chunker <span class="hljs-keyword">import</span> chunk
+<span class="hljs-keyword">from</span> retriever <span class="hljs-keyword">import</span> Retriever
+<span class="hljs-keyword">from</span> llm <span class="hljs-keyword">import</span> ask_llm
+</div></code></pre>
+<blockquote>
+<p>导入其他模块。CLI 是整合者，把所有组件串起来。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">cmd_load</span>(<span class="hljs-params">url: <span class="hljs-built_in">str</span></span>):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;正在加载: <span class="hljs-subst">{url}</span>&quot;</span>)
+    <span class="hljs-keyword">try</span>:
+        text = crawl(url)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;已提取 <span class="hljs-subst">{<span class="hljs-built_in">len</span>(text)}</span> 字符&quot;</span>)
+    <span class="hljs-keyword">except</span> ValueError <span class="hljs-keyword">as</span> e:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;错误: <span class="hljs-subst">{e}</span>&quot;</span>)
+        <span class="hljs-keyword">return</span>
+</div></code></pre>
+<blockquote>
+<p><code>ValueError</code> 是 crawler 定义的统一异常类型，这里只捕获它。</p>
+</blockquote>
+<pre class="hljs"><code><div>    chunks = chunk(text, url)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;已切分为 <span class="hljs-subst">{<span class="hljs-built_in">len</span>(chunks)}</span> 个片段&quot;</span>)
+
+    retriever = Retriever()
+    <span class="hljs-keyword">try</span>:
+        retriever.add_documents(chunks)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;已存入知识库，可以开始提问了！&quot;</span>)
+    <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> e:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;存入知识库失败: <span class="hljs-subst">{e}</span>&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p>RAG 管线走完：crawl → chunk → retriever。
+CRUD 中的 C（Create）已完成。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">cmd_ask</span>(<span class="hljs-params">question: <span class="hljs-built_in">str</span></span>):
+    retriever = Retriever()
+    <span class="hljs-keyword">if</span> retriever.is_empty:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;知识库为空，请先用 load 命令加载网页&quot;</span>)
+        <span class="hljs-keyword">return</span>
+</div></code></pre>
+<blockquote>
+<p>防御检查：知识库为空时提醒用户。</p>
+</blockquote>
+<pre class="hljs"><code><div>    docs = retriever.query(question)
+    texts = [d[<span class="hljs-string">&quot;text&quot;</span>] <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> docs]
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;找到 <span class="hljs-subst">{<span class="hljs-built_in">len</span>(texts)}</span> 个相关片段&quot;</span>)
+
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;正在思考...&quot;</span>)
+    <span class="hljs-keyword">try</span>:
+        answer = ask_llm(question, texts)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n回答:\n<span class="hljs-subst">{answer}</span>&quot;</span>)
+    <span class="hljs-keyword">except</span> ValueError <span class="hljs-keyword">as</span> e:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;错误: <span class="hljs-subst">{e}</span>&quot;</span>)
+    <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> e:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;API 请求失败: <span class="hljs-subst">{e}</span>&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p>检索 → 生成。RAG 的 G（Generate）完成。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
+    parser = argparse.ArgumentParser(description=<span class="hljs-string">&quot;WebMind - 网页知识问答工具&quot;</span>)
+    parser.add_argument(<span class="hljs-string">&quot;command&quot;</span>, nargs=<span class="hljs-string">&quot;?&quot;</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;命令: load / ask / status / reset&quot;</span>)
+    parser.add_argument(<span class="hljs-string">&quot;arg&quot;</span>, nargs=<span class="hljs-string">&quot;?&quot;</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;命令参数&quot;</span>)
+
+    args = parser.parse_args()
+
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> args.command:
+        interactive_mode()
+        <span class="hljs-keyword">return</span>
+</div></code></pre>
+<blockquote>
+<p><code>nargs=&quot;?&quot;</code> 表示参数可选。没有命令时进入交互模式。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">if</span> args.command == <span class="hljs-string">&quot;load&quot;</span>:
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> args.arg:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;用法: python main.py load &lt;url&gt;&quot;</span>)
+            <span class="hljs-keyword">return</span>
+        cmd_load(args.arg)
+    <span class="hljs-keyword">elif</span> args.command == <span class="hljs-string">&quot;ask&quot;</span>:
+        ...
+    <span class="hljs-keyword">elif</span> args.command == <span class="hljs-string">&quot;status&quot;</span>:
+        cmd_status()
+    <span class="hljs-keyword">elif</span> args.command == <span class="hljs-string">&quot;reset&quot;</span>:
+        cmd_reset()
+    <span class="hljs-keyword">else</span>:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;未知命令: <span class="hljs-subst">{args.command}</span>&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p>命令路由。argparse 让命令行解析非常简单。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    <span class="hljs-keyword">try</span>:
+        main()
+    <span class="hljs-keyword">except</span> KeyError <span class="hljs-keyword">as</span> e:
+        <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;_type&quot;</span> <span class="hljs-keyword">in</span> <span class="hljs-built_in">str</span>(e):
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;错误: ChromaDB 与当前 Python 版本不兼容。&quot;</span>)
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;解决方法: 删除 chroma_db 目录后重试：&quot;</span>)
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  rd /s chroma_db&quot;</span>)
+        <span class="hljs-keyword">else</span>:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;程序内部错误: <span class="hljs-subst">{e}</span>&quot;</span>)
+    <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> e:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;程序出错: <span class="hljs-subst">{e}</span>&quot;</span>)
+</div></code></pre>
+<blockquote>
+<p>顶层异常捕获：根据错误特征给出友好提示。
+这里捕获了 ChromaDB 版本不兼容的常见问题，让用户知道怎么解决。</p>
+</blockquote>
+<p><strong>模式总结</strong>：CLI 是 MVC 模式中的 Controller，控制数据流向。交互模式直接替代 Flask 前端作为对话入口。</p>
+<p><strong>上手示例</strong>：</p>
+<pre class="hljs"><code><div>python main.py load https://example.com
+python main.py ask <span class="hljs-string">&quot;文章讲了什么&quot;</span>
+python main.py status
+python main.py reset
+</div></code></pre>
+<hr>
+<h2 id="7-apppy--flask-web-后端与-sse-流式">7. app.py — Flask Web 后端与 SSE 流式</h2>
+<p><strong>项目阶段：Phase 4（交互层——Web 界面）</strong></p>
+<p>Flask 提供 RESTful API 和 SSE 流式接口，让浏览器可以与 RAG 管线交互。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">import</span> base64
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+sys.path.insert(<span class="hljs-number">0</span>, <span class="hljs-built_in">str</span>(Path(__file__).parent))
+</div></code></pre>
+<blockquote>
+<p>确保 Flask 能找到同目录的 Python 模块（crawler、chunker 等）。
+虽然简单但很关键——不这么设置会报 <code>ModuleNotFoundError</code>。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">from</span> flask <span class="hljs-keyword">import</span> Flask, request, jsonify, send_from_directory, Response, stream_with_context
+<span class="hljs-keyword">from</span> crawler <span class="hljs-keyword">import</span> crawl
+<span class="hljs-keyword">from</span> chunker <span class="hljs-keyword">import</span> chunk
+<span class="hljs-keyword">from</span> retriever <span class="hljs-keyword">import</span> Retriever
+<span class="hljs-keyword">from</span> llm <span class="hljs-keyword">import</span> ask_llm, ask_llm_stream
+<span class="hljs-keyword">from</span> reader <span class="hljs-keyword">import</span> read_file
+</div></code></pre>
+<blockquote>
+<p>导入所有组件。app.py 是 Web 版本的 main.py。</p>
+</blockquote>
+<pre class="hljs"><code><div>app = Flask(__name__, static_folder=<span class="hljs-string">&quot;static&quot;</span>, static_url_path=<span class="hljs-string">&quot;&quot;</span>)
+app.config[<span class="hljs-string">&quot;MAX_CONTENT_LENGTH&quot;</span>] = <span class="hljs-number">16</span> * <span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>  <span class="hljs-comment"># 上传最大 16MB</span>
+</div></code></pre>
+<blockquote>
+<p><code>static_folder=&quot;static&quot;</code> 指定前端文件目录。
+<code>MAX_CONTENT_LENGTH</code> 保护：限制上传 16MB，防止恶意大文件攻击。</p>
+</blockquote>
+<pre class="hljs"><code><div>UPLOAD_DIR = Path(__file__).parent / <span class="hljs-string">&quot;uploads&quot;</span>
+_history: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">tuple</span>[<span class="hljs-built_in">str</span>, <span class="hljs-built_in">str</span>]] = []
+TITLES_FILE = Path(__file__).parent / <span class="hljs-string">&quot;titles.json&quot;</span>
+</div></code></pre>
+<blockquote>
+<p>上传文件存到 <code>uploads/</code> 目录。
+对话历史存在内存（重启丢失）。
+网页标题存到 <code>titles.json</code>（持久化，因为重爬浪费资源）。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_load_titles</span>() -&gt; <span class="hljs-built_in">dict</span>[<span class="hljs-built_in">str</span>, <span class="hljs-built_in">str</span>]:
+    <span class="hljs-keyword">try</span>:
+        <span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(TITLES_FILE, <span class="hljs-string">&quot;r&quot;</span>, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>) <span class="hljs-keyword">as</span> f:
+            <span class="hljs-keyword">return</span> json.load(f)
+    <span class="hljs-keyword">except</span> (FileNotFoundError, json.JSONDecodeError):
+        <span class="hljs-keyword">return</span> {}
+</div></code></pre>
+<blockquote>
+<p>文件读写加 <code>try-except</code>：第一次运行时文件不存在，返回空字典即可。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">def</span> <span class="hljs-title function_">_extract_title_from_text</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    first_line = text.split(<span class="hljs-string">&quot;\n&quot;</span>)[<span class="hljs-number">0</span>].strip() <span class="hljs-keyword">if</span> text <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> first_line.startswith(<span class="hljs-string">&quot;标题：&quot;</span>):
+        <span class="hljs-keyword">return</span> first_line[<span class="hljs-number">3</span>:].strip()
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>
+</div></code></pre>
+<blockquote>
+<p>从爬取文本的第一行提取标题（crawler 已经处理好了格式）。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">&quot;/api/load&quot;</span>, methods=[<span class="hljs-string">&quot;POST&quot;</span>]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">api_load</span>():
+    data = request.get_json(silent=<span class="hljs-literal">True</span>) <span class="hljs-keyword">or</span> {}
+    url = (data.get(<span class="hljs-string">&quot;url&quot;</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;&quot;</span>).strip()
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> url:
+        <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">&quot;error&quot;</span>: <span class="hljs-string">&quot;请输入网址&quot;</span>}), <span class="hljs-number">400</span>
+</div></code></pre>
+<blockquote>
+<p><code>silent=True</code> 让 <code>get_json()</code> 在解析失败时返回 None 而不是报错。
+400 是 HTTP 状态码，表示&quot;客户端错误&quot;。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">try</span>:
+        text = crawl(url)
+    <span class="hljs-keyword">except</span> ValueError <span class="hljs-keyword">as</span> e:
+        <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">&quot;error&quot;</span>: <span class="hljs-built_in">str</span>(e)}), <span class="hljs-number">400</span>
+</div></code></pre>
+<blockquote>
+<p>统一返回 <code>jsonify</code>，前端统一处理 JSON 格式。</p>
+</blockquote>
+<pre class="hljs"><code><div>    retriever = Retriever()
+    <span class="hljs-keyword">try</span>:
+        retriever.add_documents(chunks)
+    <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> e:
+        <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">&quot;error&quot;</span>: <span class="hljs-string">f&quot;存入知识库失败: <span class="hljs-subst">{e}</span>&quot;</span>}), <span class="hljs-number">500</span>
+</div></code></pre>
+<blockquote>
+<p>500 是&quot;服务器内部错误&quot;。区分 400 和 500 让前端可以做不同处理。</p>
+</blockquote>
+<pre class="hljs"><code><div>    title = _extract_title_from_text(text)
+    <span class="hljs-keyword">if</span> title:
+        _titles[url] = title
+        _save_titles(_titles)
+    <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">&quot;ok&quot;</span>: <span class="hljs-literal">True</span>, <span class="hljs-string">&quot;title&quot;</span>: title <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;url&quot;</span>: url, <span class="hljs-string">&quot;chars&quot;</span>: <span class="hljs-built_in">len</span>(text), <span class="hljs-string">&quot;chunks&quot;</span>: <span class="hljs-built_in">len</span>(chunks)})
+</div></code></pre>
+<blockquote>
+<p>成功返回数据，包括提取的字符数和分块数。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">&quot;/api/upload&quot;</span>, methods=[<span class="hljs-string">&quot;POST&quot;</span>]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">api_upload</span>():
+    file = request.files.get(<span class="hljs-string">&quot;file&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> file <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> file.filename:
+        <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">&quot;error&quot;</span>: <span class="hljs-string">&quot;请选择文件&quot;</span>}), <span class="hljs-number">400</span>
+</div></code></pre>
+<blockquote>
+<p>文件上传处理。</p>
+</blockquote>
+<pre class="hljs"><code><div>    display_name = file.filename
+    suffix = Path(display_name).suffix
+    <span class="hljs-keyword">import</span> uuid
+    safe_name = uuid.uuid4().<span class="hljs-built_in">hex</span> + suffix
+    UPLOAD_DIR.mkdir(exist_ok=<span class="hljs-literal">True</span>)
+    filepath = UPLOAD_DIR / safe_name
+    file.save(<span class="hljs-built_in">str</span>(filepath))
+</div></code></pre>
+<blockquote>
+<p><strong>处理中文文件名</strong>：<code>werkzeug.secure_filename()</code> 会删掉中文字符。
+这里用 UUID 生成安全文件名，原始文件名只用于显示。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">try</span>:
+        text = read_file(<span class="hljs-built_in">str</span>(filepath))
+    <span class="hljs-keyword">except</span> ValueError <span class="hljs-keyword">as</span> e:
+        filepath.unlink(missing_ok=<span class="hljs-literal">True</span>)
+        <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">&quot;error&quot;</span>: <span class="hljs-built_in">str</span>(e)}), <span class="hljs-number">400</span>
+</div></code></pre>
+<blockquote>
+<p><code>filepath.unlink(missing_ok=True)</code>：解析失败时清理临时文件。</p>
+</blockquote>
+<pre class="hljs"><code><div>    filepath.unlink(missing_ok=<span class="hljs-literal">True</span>)  <span class="hljs-comment"># 用完即删</span>
+</div></code></pre>
+<blockquote>
+<p>上传的文件解析完成后立即删除，不保留在服务器上。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">&quot;/api/ask/stream&quot;</span>, methods=[<span class="hljs-string">&quot;POST&quot;</span>]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">api_ask_stream</span>():
+    <span class="hljs-string">&quot;&quot;&quot;流式提问——SSE 实时返回&quot;&quot;&quot;</span>
+</div></code></pre>
+<blockquote>
+<p>SSE 端点，返回 <code>text/event-stream</code> 格式的流式响应。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">generate</span>():
+        full_parts = []
+        <span class="hljs-keyword">try</span>:
+            <span class="hljs-keyword">for</span> chunk <span class="hljs-keyword">in</span> ask_llm_stream(question, texts, _history):
+                full_parts.append(chunk)
+                <span class="hljs-keyword">yield</span> <span class="hljs-string">f&quot;data: <span class="hljs-subst">{chunk}</span>\n\n&quot;</span>
+        <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> e:
+            <span class="hljs-keyword">yield</span> <span class="hljs-string">f&quot;data: [ERROR]<span class="hljs-subst">{e}</span>\n\n&quot;</span>
+</div></code></pre>
+<blockquote>
+<p>生成器函数：收到 AI 的逐块输出，立即 <code>yield</code> 给前端（SSE 格式）。</p>
+</blockquote>
+<pre class="hljs"><code><div>        full_text = <span class="hljs-string">&quot;&quot;</span>.join(full_parts)
+        <span class="hljs-keyword">if</span> docs:
+            refs = []
+            <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> docs:
+                src = d.get(<span class="hljs-string">&quot;source&quot;</span>, <span class="hljs-string">&quot;&quot;</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;&quot;</span>
+                cid = d.get(<span class="hljs-string">&quot;chunk_id&quot;</span>, <span class="hljs-number">0</span>)
+                refs.append(<span class="hljs-string">f&quot;<span class="hljs-subst">{src}</span>（第<span class="hljs-subst">{cid + <span class="hljs-number">1</span>}</span>段）&quot;</span>)
+            full_text += <span class="hljs-string">&quot;\n\n---\n📎 参考来源：&quot;</span> + <span class="hljs-string">&quot; · &quot;</span>.join(refs)
+</div></code></pre>
+<blockquote>
+<p>回答后面附加参考来源，让用户知道信息来自哪里。这是 RAG 的重要特点——可溯源。</p>
+</blockquote>
+<pre class="hljs"><code><div>        <span class="hljs-keyword">try</span>:
+            <span class="hljs-keyword">import</span> markdown
+            rendered = markdown.markdown(full_text, extensions=[<span class="hljs-string">&quot;tables&quot;</span>, <span class="hljs-string">&quot;fenced_code&quot;</span>])
+            encoded = base64.b64encode(rendered.encode(<span class="hljs-string">&quot;utf-8&quot;</span>)).decode(<span class="hljs-string">&quot;ascii&quot;</span>)
+            <span class="hljs-keyword">yield</span> <span class="hljs-string">f&quot;data: [RENDERED]<span class="hljs-subst">{encoded}</span>\n\n&quot;</span>
+</div></code></pre>
+<blockquote>
+<p><strong>关键技巧</strong>：在后端用 Python <code>markdown</code> 库把 AI 输出的 Markdown 渲染成 HTML。
+然后用 Base64 编码（解决 HTML 中的换行会切断 SSE 行解析的问题）。
+前端收到 <code>[RENDERED]</code> 标记就直接解码展示，不用在前端渲染 Markdown。</p>
+</blockquote>
+<pre class="hljs"><code><div>    <span class="hljs-keyword">return</span> Response(
+        stream_with_context(generate()),
+        mimetype=<span class="hljs-string">&quot;text/event-stream&quot;</span>,
+        headers={<span class="hljs-string">&quot;Cache-Control&quot;</span>: <span class="hljs-string">&quot;no-cache&quot;</span>, <span class="hljs-string">&quot;X-Accel-Buffering&quot;</span>: <span class="hljs-string">&quot;no&quot;</span>},
+    )
+</div></code></pre>
+<blockquote>
+<p><code>stream_with_context</code> 保持 Flask 的请求上下文在生成器函数中可用。
+<code>X-Accel-Buffering: no</code> 告诉 Nginx（如果有）不要缓冲这个响应。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">&quot;/api/status&quot;</span>, methods=[<span class="hljs-string">&quot;GET&quot;</span>]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">api_status</span>():
+    retriever = Retriever()
+    sources = retriever.get_sources()
+    <span class="hljs-keyword">return</span> jsonify({
+        <span class="hljs-string">&quot;count&quot;</span>: retriever.count(),
+        <span class="hljs-string">&quot;sources&quot;</span>: [{<span class="hljs-string">&quot;url&quot;</span>: s, <span class="hljs-string">&quot;title&quot;</span>: _titles.get(s, <span class="hljs-string">&quot;&quot;</span>)} <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> sources],
+        <span class="hljs-string">&quot;is_empty&quot;</span>: retriever.is_empty,
+    })
+</div></code></pre>
+<blockquote>
+<p>状态查询接口，返回知识库的文档数和来源列表。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">&quot;/api/delete&quot;</span>, methods=[<span class="hljs-string">&quot;POST&quot;</span>]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">api_delete</span>():
+    data = request.get_json(silent=<span class="hljs-literal">True</span>) <span class="hljs-keyword">or</span> {}
+    source = (data.get(<span class="hljs-string">&quot;source&quot;</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;&quot;</span>).strip()
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> source:
+        <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">&quot;error&quot;</span>: <span class="hljs-string">&quot;请指定要删除的网页&quot;</span>}), <span class="hljs-number">400</span>
+    retriever = Retriever()
+    retriever.remove_source(source)
+    _titles.pop(source, <span class="hljs-literal">None</span>)
+    _save_titles(_titles)
+    <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">&quot;ok&quot;</span>: <span class="hljs-literal">True</span>})
+</div></code></pre>
+<blockquote>
+<p>删除单个来源及其标题。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">&quot;/api/reset&quot;</span>, methods=[<span class="hljs-string">&quot;POST&quot;</span>]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">api_reset</span>():
+    <span class="hljs-keyword">global</span> _history, _titles
+    retriever = Retriever()
+    retriever.reset()
+    _history = []
+    _titles = {}
+    _save_titles(_titles)
+    <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">&quot;ok&quot;</span>: <span class="hljs-literal">True</span>})
+</div></code></pre>
+<blockquote>
+<p>清空所有。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    app.run(host=<span class="hljs-string">&quot;127.0.0.1&quot;</span>, port=<span class="hljs-number">5000</span>, debug=<span class="hljs-literal">True</span>)
+</div></code></pre>
+<blockquote>
+<p><code>host=&quot;127.0.0.1&quot;</code> 只允许本机访问。
+<code>debug=True</code> 开发模式下修改代码后自动重启（生产环境要关掉）。</p>
+</blockquote>
+<p><strong>模式总结</strong>：Flask RESTful API + SSE 流式。后端渲染 Markdown + Base64 编码解决 SSE 换行问题是这个项目的一个巧妙的工程优化。</p>
+<hr>
+<h2 id="8-staticindexhtml--前端界面与交互逻辑">8. static/index.html — 前端界面与交互逻辑</h2>
+<p><strong>项目阶段：Phase 4（交互层——前端）</strong></p>
+<p>单页 HTML，包含 CSS 样式和 JavaScript 逻辑。没有用框架，纯手写。</p>
+<pre class="hljs"><code><div><span class="hljs-tag">&lt;<span class="hljs-name">style</span>&gt;</span><span class="language-css">
+  <span class="hljs-selector-pseudo">:root</span> {
+    <span class="hljs-attr">--bg</span>: <span class="hljs-number">#0f1729</span>;
+    <span class="hljs-attr">--panel</span>: <span class="hljs-number">#1e293b</span>;
+    <span class="hljs-attr">--border</span>: <span class="hljs-number">#334155</span>;
+    <span class="hljs-attr">--primary</span>: <span class="hljs-number">#3b82f6</span>;
+    <span class="hljs-attr">--text</span>: <span class="hljs-number">#f1f5f9</span>;
+    <span class="hljs-attr">--text2</span>: <span class="hljs-number">#94a3b8</span>;
+    <span class="hljs-attr">--green</span>: <span class="hljs-number">#22c55e</span>;
+    <span class="hljs-attr">--red</span>: <span class="hljs-number">#ef4444</span>;
+    <span class="hljs-attr">--radius</span>: <span class="hljs-number">10px</span>;
+  }
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">style</span>&gt;</span>
+</div></code></pre>
+<blockquote>
+<p>CSS 变量定义颜色主题——深色风格，适合长时间阅读的使用场景。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-tag">&lt;<span class="hljs-name">aside</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;sidebar&quot;</span>&gt;</span>
+  <span class="hljs-comment">&lt;!-- 左侧栏：加载网页、上传文件、来源列表 --&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">aside</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">main</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;main&quot;</span>&gt;</span>
+  <span class="hljs-comment">&lt;!-- 右侧对话区 --&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">main</span>&gt;</span>
+</div></code></pre>
+<blockquote>
+<p>两栏布局：左侧操作面板 + 右侧对话区。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">loadUrl</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> url = input.<span class="hljs-property">value</span>.<span class="hljs-title function_">trim</span>();
+  <span class="hljs-keyword">if</span> (!url) { <span class="hljs-title function_">toast</span>(<span class="hljs-string">&#x27;请输入网址&#x27;</span>); <span class="hljs-keyword">return</span>; }
+
+  btn.<span class="hljs-property">disabled</span> = <span class="hljs-literal">true</span>;
+  btn.<span class="hljs-property">textContent</span> = <span class="hljs-string">&#x27;加载中...&#x27;</span>;
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">const</span> resp = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-string">&#x27;/api/load&#x27;</span>, {
+      <span class="hljs-attr">method</span>: <span class="hljs-string">&#x27;POST&#x27;</span>,
+      <span class="hljs-attr">headers</span>: {<span class="hljs-string">&#x27;Content-Type&#x27;</span>: <span class="hljs-string">&#x27;application/json&#x27;</span>},
+      <span class="hljs-attr">body</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>({url}),
+    });
+    <span class="hljs-keyword">const</span> data = <span class="hljs-keyword">await</span> resp.<span class="hljs-title function_">json</span>();
+    <span class="hljs-keyword">if</span> (data.<span class="hljs-property">error</span>) { <span class="hljs-title function_">toast</span>(<span class="hljs-string">&#x27;error&#x27;</span>, data.<span class="hljs-property">error</span>); <span class="hljs-keyword">return</span>; }
+    <span class="hljs-title function_">toast</span>(<span class="hljs-string">`已加载！提取了 <span class="hljs-subst">${data.chars}</span> 字符`</span>);
+    <span class="hljs-title function_">refreshStatus</span>();
+  } <span class="hljs-keyword">catch</span> (e) {
+    <span class="hljs-title function_">toast</span>(<span class="hljs-string">&#x27;error&#x27;</span>, <span class="hljs-string">&#x27;请求失败: &#x27;</span> + (e.<span class="hljs-property">message</span> || <span class="hljs-string">&#x27;请检查后端&#x27;</span>));
+  } <span class="hljs-keyword">finally</span> {
+    btn.<span class="hljs-property">disabled</span> = <span class="hljs-literal">false</span>;
+    btn.<span class="hljs-property">textContent</span> = <span class="hljs-string">&#x27;加载到知识库&#x27;</span>;
+  }
+}
+</div></code></pre>
+<blockquote>
+<p><strong>UI 状态的正确处理</strong>：</p>
+<ol>
+<li><strong>请求前</strong>：禁用按钮，文字变&quot;加载中...&quot;</li>
+<li><strong>请求中</strong>：按钮不可点击，防止重复提交</li>
+<li><strong>结束时（finally）</strong>：无论成功还是失败，恢复按钮状态</li>
+</ol>
+<p><code>catch</code> 块捕获网络错误（如后端没启动），显示友好提示。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">askQuestion</span>(<span class="hljs-params">event</span>) {
+  event.<span class="hljs-title function_">preventDefault</span>();
+  <span class="hljs-comment">// ...</span>
+
+  <span class="hljs-title function_">addMessage</span>(<span class="hljs-string">&#x27;user&#x27;</span>, question);
+  input.<span class="hljs-property">value</span> = <span class="hljs-string">&#x27;&#x27;</span>;
+  btn.<span class="hljs-property">disabled</span> = <span class="hljs-literal">true</span>;
+
+  <span class="hljs-keyword">const</span> typingId = <span class="hljs-title function_">addTyping</span>();
+</div></code></pre>
+<blockquote>
+<p>先渲染用户消息，再清空输入框，然后显示&quot;打字中&quot;动画。</p>
+</blockquote>
+<pre class="hljs"><code><div>  <span class="hljs-keyword">const</span> reader = resp.<span class="hljs-property">body</span>.<span class="hljs-title function_">getReader</span>();
+  <span class="hljs-keyword">const</span> decoder = <span class="hljs-keyword">new</span> <span class="hljs-title class_">TextDecoder</span>();
+
+  <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+    <span class="hljs-keyword">const</span> { done, value } = <span class="hljs-keyword">await</span> reader.<span class="hljs-title function_">read</span>();
+    <span class="hljs-keyword">if</span> (done) <span class="hljs-keyword">break</span>;
+    <span class="hljs-keyword">const</span> chunk = decoder.<span class="hljs-title function_">decode</span>(value, { <span class="hljs-attr">stream</span>: <span class="hljs-literal">true</span> });
+    <span class="hljs-keyword">const</span> lines = chunk.<span class="hljs-title function_">split</span>(<span class="hljs-string">&#x27;\n&#x27;</span>);
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> line <span class="hljs-keyword">of</span> lines) {
+      <span class="hljs-keyword">if</span> (!line.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">&#x27;data: &#x27;</span>)) <span class="hljs-keyword">continue</span>;
+      <span class="hljs-keyword">const</span> data = line.<span class="hljs-title function_">slice</span>(<span class="hljs-number">6</span>);
+</div></code></pre>
+<blockquote>
+<p><strong>Stream API 逐行读取 SSE 响应</strong>：</p>
+<ul>
+<li><code>getReader()</code> 获取流读取器</li>
+<li><code>await reader.read()</code> 异步读取每个数据块</li>
+<li>每次读到一行 <code>data: ...</code>，去掉前缀后执行</li>
+</ul>
+</blockquote>
+<pre class="hljs"><code><div>      <span class="hljs-keyword">if</span> (data.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">&#x27;[RENDERED]&#x27;</span>)) {
+        <span class="hljs-keyword">const</span> b64 = data.<span class="hljs-title function_">slice</span>(<span class="hljs-number">10</span>);
+        <span class="hljs-keyword">const</span> bytes = <span class="hljs-title class_">Uint8Array</span>.<span class="hljs-title function_">from</span>(<span class="hljs-title function_">atob</span>(b64), <span class="hljs-function"><span class="hljs-params">c</span> =&gt;</span> c.<span class="hljs-title function_">charCodeAt</span>(<span class="hljs-number">0</span>));
+        fullTextRendered = <span class="hljs-keyword">new</span> <span class="hljs-title class_">TextDecoder</span>(<span class="hljs-string">&#x27;utf-8&#x27;</span>).<span class="hljs-title function_">decode</span>(bytes);
+        <span class="hljs-keyword">continue</span>;
+      }
+</div></code></pre>
+<blockquote>
+<p>Base64 解码后端渲染好的 HTML。<code>atob</code> 将 Base64 转二进制，<code>TextDecoder</code> 再转 UTF-8。</p>
+</blockquote>
+<pre class="hljs"><code><div>      fullText += data;
+      <span class="hljs-keyword">if</span> (!aiDiv) {
+        <span class="hljs-title function_">removeTyping</span>(typingId);
+        aiDiv = <span class="hljs-title function_">addMessageRaw</span>(<span class="hljs-string">&#x27;ai&#x27;</span>, <span class="hljs-string">&#x27;&#x27;</span>);
+      }
+      aiDiv.<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">&#x27;.msg-body&#x27;</span>).<span class="hljs-property">textContent</span> = fullText;
+</div></code></pre>
+<blockquote>
+<p><strong>流式显示</strong>：持续更新消息气泡的内容，形成&quot;打字机&quot;效果。</p>
+</blockquote>
+<pre class="hljs"><code><div>      <span class="hljs-keyword">const</span> bodyEl = aiDiv.<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">&#x27;.msg-body&#x27;</span>);
+      bodyEl.<span class="hljs-property">classList</span>.<span class="hljs-title function_">remove</span>(<span class="hljs-string">&#x27;streaming&#x27;</span>);
+      <span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> fullTextRendered !== <span class="hljs-string">&#x27;undefined&#x27;</span> &amp;&amp; fullTextRendered) {
+        bodyEl.<span class="hljs-property">innerHTML</span> = fullTextRendered;
+      } <span class="hljs-keyword">else</span> {
+        bodyEl.<span class="hljs-property">textContent</span> = fullText;
+      }
+</div></code></pre>
+<blockquote>
+<p><strong>流式结束后的关键切换</strong>：</p>
+<ul>
+<li>流式过程中用 <code>textContent</code> 显示纯文本（快、无闪烁）</li>
+<li>流式结束后切换到后端渲染好的 HTML（美观、带格式）</li>
+<li>这种&quot;先纯文本后 HTML&quot;的策略解决了 Markdown 渲染延迟的问题</li>
+</ul>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">function</span> <span class="hljs-title function_">saveHistory</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> msgs = [];
+  <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">querySelectorAll</span>(<span class="hljs-string">&#x27;#chatMessages .message&#x27;</span>).<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">el</span> =&gt;</span> {
+    <span class="hljs-keyword">const</span> clone = el.<span class="hljs-title function_">cloneNode</span>(<span class="hljs-literal">true</span>);
+    clone.<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">&#x27;.msg-del&#x27;</span>)?.<span class="hljs-title function_">remove</span>();
+    clone.<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">&#x27;.time&#x27;</span>)?.<span class="hljs-title function_">remove</span>();
+    <span class="hljs-keyword">const</span> body = clone.<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">&#x27;.msg-body&#x27;</span>);
+    <span class="hljs-keyword">if</span> (body) {
+      <span class="hljs-keyword">if</span> (el.<span class="hljs-property">classList</span>.<span class="hljs-title function_">contains</span>(<span class="hljs-string">&#x27;user&#x27;</span>)) msgs.<span class="hljs-title function_">push</span>({<span class="hljs-attr">role</span>:<span class="hljs-string">&#x27;user&#x27;</span>, <span class="hljs-attr">text</span>: body.<span class="hljs-property">textContent</span>.<span class="hljs-title function_">trim</span>()});
+      <span class="hljs-keyword">if</span> (el.<span class="hljs-property">classList</span>.<span class="hljs-title function_">contains</span>(<span class="hljs-string">&#x27;ai&#x27;</span>)) msgs.<span class="hljs-title function_">push</span>({<span class="hljs-attr">role</span>:<span class="hljs-string">&#x27;ai&#x27;</span>, <span class="hljs-attr">text</span>: body.<span class="hljs-property">innerHTML</span>.<span class="hljs-title function_">trim</span>()});
+    }
+  });
+  <span class="hljs-variable language_">localStorage</span>.<span class="hljs-title function_">setItem</span>(<span class="hljs-string">&#x27;webmind_history&#x27;</span>, <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(msgs.<span class="hljs-title function_">slice</span>(-<span class="hljs-number">50</span>)));
+}
+</div></code></pre>
+<blockquote>
+<p><strong>localStorage 持久化对话历史</strong>：</p>
+<ul>
+<li>保存前清理掉删除按钮和时间戳元素</li>
+<li>用户消息存纯文本，AI 消息存 HTML</li>
+<li>只保留最近 50 条</li>
+</ul>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">function</span> <span class="hljs-title function_">loadHistory</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">const</span> data = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(<span class="hljs-variable language_">localStorage</span>.<span class="hljs-title function_">getItem</span>(<span class="hljs-string">&#x27;webmind_history&#x27;</span>) || <span class="hljs-string">&#x27;[]&#x27;</span>);
+    <span class="hljs-keyword">if</span> (data.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>;
+    <span class="hljs-comment">// 恢复消息到界面</span>
+  } <span class="hljs-keyword">catch</span>(e) {}
+}
+</div></code></pre>
+<blockquote>
+<p>刷新页面后恢复历史对话。</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">const</span> _addMessage = addMessage;
+addMessage = <span class="hljs-keyword">function</span>(<span class="hljs-params">role, text</span>) {
+  <span class="hljs-title function_">_addMessage</span>(role, text);
+  <span class="hljs-title function_">saveHistory</span>();
+};
+</div></code></pre>
+<blockquote>
+<p><strong>Monkey Patch</strong>：覆盖原始 <code>addMessage</code> 函数，在每次添加消息后自动保存历史。</p>
+</blockquote>
+<p><strong>模式总结</strong>：前端采用&quot;原生 JS + Fetch API + 流式读取&quot;的架构，没有使用 React/Vue 等框架，适合小型工具类项目。localStorage 持久化、UI 状态管理（禁用按钮、打字动画）是前端交互的基本功。</p>
+<hr>
+<h2 id="附录完整-rag-管线图">附录：完整 RAG 管线图</h2>
+<pre class="hljs"><code><div>用户输入 URL
+    │
+    ▼
+┌─────────────┐
+│  crawler.py │  ← 下载网页，提取正文
+└──────┬──────┘
+       │ 纯文本
+       ▼
+┌─────────────┐
+│  chunker.py │  ← 按段落切分，加 overlap
+└──────┬──────┘
+       │ 多个文本片段
+       ▼
+┌───────────────┐
+│  retriever.py │  ← 转成向量，存入 ChromaDB
+│  (Embedding)  │
+└──────┬───────-┘
+       │
+       │ 用户提问
+       ▼
+┌───────────────┐
+│  retriever.py │  ← 问题转向量 → 检索最近似片段
+│  (query)      │
+└──────┬───────-┘
+       │ 相关文档片段
+       ▼
+┌─────────────┐
+│   llm.py    │  ← 组装 prompt → 调 DeepSeek API
+│   (ask)     │
+└──────┬──────┘
+       │ AI 回答（Markdown）
+       ▼
+┌─────────────┐
+│  app.py     │  ← SSE 流式返回 → 前端展示
+│  / 前端     │
+└─────────────┘
+</div></code></pre>
+<p><strong>各文件的调用关系</strong>：</p>
+<pre class="hljs"><code><div>main.py（CLI 入口）
+  ├── crawler.py  → 下载网页
+  ├── chunker.py  → 切分文本
+  ├── retriever.py → 向量存储与检索
+  └── llm.py      → AI 问答
+
+app.py（Web 入口）
+  ├── crawler.py  → 下载网页
+  ├── chunker.py  → 切分文本
+  ├── retriever.py → 向量存储与检索
+  ├── llm.py      → AI 问答（含流式）
+  ├── reader.py   → 文件解析
+  └── static/index.html → 前端界面
+</div></code></pre>
+<hr>
+<blockquote>
+<p>本文档为 WebMind 项目代码教学的第二部分。建议配合<a href="">《RAG 概念教学》</a> Part 1 一起学习。
+动手实践是最好的学习方法——读完每个文件后，用 <code>python -i app.py</code> 进入交互模式逐行测试。</p>
+</blockquote>
+
+</body>
+</html>

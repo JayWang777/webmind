@@ -4,7 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WebMind - 网页知识问答</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Inter 字体在 Google Fonts 无法访问时使用系统字体栈兜底 -->
+<style>
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; src: local('Segoe UI'), local('PingFang SC'), local('Microsoft YaHei'); }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; src: local('Segoe UI Semibold'), local('PingFang SC'), local('Microsoft YaHei'); }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; src: local('Segoe UI Semibold'), local('PingFang SC'), local('Microsoft YaHei'); }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; src: local('Segoe UI Bold'), local('PingFang SC'), local('Microsoft YaHei'); }
+</style>
 <!-- Markdown 渲染在后端完成，无需前端 JS 库 -->
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -485,9 +491,9 @@
     <button class="btn btn-primary" id="loadBtn" onclick="loadUrl()">加载到知识库</button>
   </div>
 
-  <div class="section-label">上传文件（PDF / TXT / MD）</div>
+  <div class="section-label">上传文件（PDF / DOCX / PPTX / TXT / MD / HTML）</div>
   <div class="input-group">
-    <input id="fileInput" type="file" accept=".pdf,.txt,.md,.markdown" onchange="uploadFile()" style="font-size:12px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text2);">
+    <input id="fileInput" type="file" accept=".pdf,.docx,.pptx,.txt,.md,.markdown,.html" onchange="uploadFile()" style="font-size:12px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);color:var(--text2);">
   </div>
 
   <div class="section-label">已加载</div>

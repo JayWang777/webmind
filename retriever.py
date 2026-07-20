@@ -1,23 +1,34 @@
-import os
+import logging
+import threading
+import time
+
 import chromadb
 
-# 使用 Hugging Face 国内镜像（解决 huggingface.co 被屏蔽的问题）
-os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
+# 先导入 config：它在导入时设置 HF_ENDPOINT 镜像，必须早于 sentence_transformers
+from config import settings
 
 from sentence_transformers import SentenceTransformer
 
-CHROMA_DIR = os.path.join(os.path.dirname(__file__), "chroma_db")
+logger = logging.getLogger("webmind.retriever")
+
+CHROMA_DIR = settings.chroma_dir
 EMBEDDER = None  # 延迟加载模型
+_EMBEDDER_LOCK = threading.Lock()
 
 
 def _get_embedder():
-    """延迟加载 embedding 模型（只加载一次）"""
+    """延迟加载 embedding 模型（只加载一次，线程安全）"""
     global EMBEDDER
-    if EMBEDDER is None:
-        print("正在下载 embedding 模型（BAAI/bge-small-zh-v1.5，约 30MB）...")
-        print("首次下载需要几分钟，之后不再下载。")
-        EMBEDDER = SentenceTransformer("BAAI/bge-small-zh-v1.5")
-        print("模型加载完成！")
+    if EMBEDDER is not None:
+        return EMBEDDER
+    with _EMBEDDER_LOCK:
+        if EMBEDDER is None:  # 双重检查锁定
+            logger.info(
+                "首次加载 embedding 模型 %s（约 30MB，可能需要几分钟）...",
+                settings.embed_model,
+            )
+            EMBEDDER = SentenceTransformer(settings.embed_model)
+            logger.info("embedding 模型加载完成")
     return EMBEDDER
 
 
@@ -40,7 +51,6 @@ class Retriever:
         texts = [c["text"] for c in chunks]
         metadatas = [c["metadata"] for c in chunks]
         # 用时间戳确保 ID 不重复
-        import time
         ids = [f"{m['source']}_{m['chunk_id']}_{time.time_ns()}" for m in metadatas]
 
         embeddings = self._embed(texts)
@@ -51,7 +61,9 @@ class Retriever:
             ids=ids,
         )
 
-    def query(self, question: str, top_k: int = 3, source: str | None = None) -> list[dict]:
+    def query(
+        self, question: str, top_k: int = 3, source: str | None = None
+    ) -> list[dict]:
         """检索最相关的文档片段
 
         source: 可选，限定只搜索某个来源网页
@@ -71,6 +83,9 @@ class Retriever:
                 item["source"] = metas[i].get("source", "")
                 item["chunk_id"] = metas[i].get("chunk_id", 0)
             result.append(item)
+        logger.info(
+            "检索 top_k=%d source=%s 命中=%d段", top_k, source or "全部", len(result)
+        )
         return result
 
     def remove_source(self, source: str):

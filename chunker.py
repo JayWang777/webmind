@@ -1,3 +1,19 @@
+def _safe_overlap_tail(text: str, max_chars: int) -> str:
+    """安全地从末尾取重叠内容——以句子边界截断，不切碎语义
+
+    按优先级：句子结束符（。！？）> 段落结束（\n）> 字符截断
+    """
+    if len(text) <= max_chars:
+        return text
+    tail = text[-max_chars:]
+    # 找到第一个句子边界
+    for sep in ("。", "！", "？", "\n", ".", "!", "?"):
+        idx = tail.find(sep)
+        if idx != -1:
+            return tail[idx + len(sep) :]
+    return tail
+
+
 def chunk(
     text: str,
     source_url: str,
@@ -27,9 +43,10 @@ def chunk(
         else:
             chunks.append(_make_chunk(current_chunk, source_url, chunk_id))
             chunk_id += 1
-            # 重叠：保留上一块末尾的内容
+            # 重叠：保留上一块末尾的内容（以句子边界截断）
             if overlap > 0 and len(current_chunk) > overlap:
-                current_chunk = current_chunk[-overlap:] + "\n\n" + para
+                tail = _safe_overlap_tail(current_chunk, overlap)
+                current_chunk = tail + "\n\n" + para
             else:
                 current_chunk = para
 

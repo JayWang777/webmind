@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  webmind:
+    build: .
+    container_name: webmind
+    ports:
+      - "5000:5000"
+    volumes:
+      # 持久化向量数据库
+      - ./chroma_db_v2:/app/chroma_db_v2
+      # 持久化上传文件
+      - ./uploads:/app/uploads
+      # 运行时配置
+      - ./.env:/app/.env:ro
+    environment:
+      - LOG_FORMAT=json
+      - PYTHONUNBUFFERED=1
+      # 可选：覆盖 .env 中的配置
+      # - HF_ENDPOINT=https://hf-mirror.com
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

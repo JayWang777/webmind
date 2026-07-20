@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 向量库（体积大，挂载外部卷）
+chroma_db/
+chroma_db_v*/
+
+# 上传临时文件
+uploads/
+
+# 生成的文档（可复现，不进镜像）
+knowledge_base/
+eval/
+
+# 配置与密钥
+.env
+.env.local
+
+# 开发工具
+.git/
+.gitignore
+.vscode/
+.codegraph/
+
+# 系统文件
+Thumbs.db
+.DS_Store

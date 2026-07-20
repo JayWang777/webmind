@@ -90,7 +90,9 @@ def _extract_meta(soup) -> str:
 
     # 标题备选：特定 class
     if not lines:
-        for tag in soup.find_all(attrs={"class": ["main-title", "article-title", "title"]}):
+        for tag in soup.find_all(
+            attrs={"class": ["main-title", "article-title", "title"]}
+        ):
             t = tag.get_text(strip=True)
             if t and len(t) > 4:
                 lines.append(f"标题：{t}")
@@ -129,6 +131,7 @@ def _extract_meta(soup) -> str:
 def _looks_like_datetime(text: str) -> bool:
     """判断文本是否像日期时间"""
     import re
+
     # 匹配 2026-05-13、2026年05月13日、05月13日、HH:MM 等
     patterns = [
         r"\d{4}[-/年]\d{1,2}[-/月]\d{1,2}",
@@ -217,10 +220,22 @@ def _is_noise(line: str) -> bool:
     if len(line) < 4:
         return True
     noise_keywords = [
-        "Copyright", "版权", "All Rights",
-        "请点击", "点此", "推荐阅读", "相关文章", "广告",
-        "分享到", "收藏", "点赞", "举报",
-        "var ", "function(", "window.", "document.",
+        "Copyright",
+        "版权",
+        "All Rights",
+        "请点击",
+        "点此",
+        "推荐阅读",
+        "相关文章",
+        "广告",
+        "分享到",
+        "收藏",
+        "点赞",
+        "举报",
+        "var ",
+        "function(",
+        "window.",
+        "document.",
     ]
     for kw in noise_keywords:
         if kw in line:
